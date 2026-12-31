@@ -50,8 +50,8 @@ border-radius:10px;margin-bottom:22px;font-weight:bold}
 margin:12px 0;border:1px solid #e5ebf4}
 footer{text-align:center;color:#8492a6;padding:25px;font-size:13px}
 
-#universityScreen{display:none;min-height:100vh}
-#universityScreen.active{display:block}
+#universityScreen,#facultyScreen{display:none;min-height:100vh}
+#universityScreen.active,#facultyScreen.active{display:block}
 .select-box{max-width:700px;margin:35px auto;background:white;
 padding:28px;border-radius:18px;box-shadow:0 4px 18px #14264a12}
 .select-box h2{margin-bottom:12px}
@@ -78,7 +78,6 @@ color:#14264a;transition:.2s}
 
 <body>
 
-<!-- BOSHLANISH -->
 <section id="home" class="screen active">
 <div class="logo">MAK<span>ON</span></div>
 <div class="slogan">
@@ -88,7 +87,6 @@ MAKON — muvaffaqiyatga eltuvchi kuch!
 <button class="btn" onclick="show('login')">Boshlash</button>
 </section>
 
-<!-- ISM KIRITISH -->
 <section id="login" class="screen">
 <h2>Platformaga kirish</h2>
 <input id="firstName" placeholder="Ismingiz">
@@ -105,22 +103,40 @@ MAKON — muvaffaqiyatga eltuvchi kuch!
 
 <div class="select-box">
 <h2>Universitetingizni tanlang</h2>
-<p class="muted">
-Universitet yoki viloyat nomini yozib qidiring.
-</p>
+<p class="muted">Universitet yoki viloyat nomini yozib qidiring.</p>
 
 <div class="search-wrap">
 <span class="search-icon">🔎</span>
-<input id="universitySearch"
-placeholder="Masalan: Andijon yoki ADU..."
+<input id="universitySearch" placeholder="Masalan: Andijon yoki ADU..."
 oninput="filterUniversities()">
 </div>
 
-<div id="universityStatus" class="status">
-Universitetlar yuklanmoqda...
+<div id="universityStatus" class="status">Universitetlar yuklanmoqda...</div>
+<div id="universityList" class="university-list"></div>
+</div>
+<footer>© 2026 MAKON — Ta'lim platformasi</footer>
+</section>
+
+<!-- FAKULTET TANLASH -->
+<section id="facultyScreen" class="screen">
+<header>
+<div class="logo">MAK<span>ON</span></div>
+<button onclick="logout()">Chiqish</button>
+</header>
+
+<div class="select-box">
+<button class="back" onclick="backToUniversities()">← Universitetlarga qaytish</button>
+<h2>Fakultetingizni tanlang</h2>
+<p class="muted" id="facultyUniversityName"></p>
+
+<div class="search-wrap">
+<span class="search-icon">🔎</span>
+<input id="facultySearch" placeholder="Fakultet nomini yozing..."
+oninput="filterFaculties()">
 </div>
 
-<div id="universityList" class="university-list"></div>
+<div id="facultyStatus" class="status">Fakultetlar yuklanmoqda...</div>
+<div id="facultyList" class="university-list"></div>
 </div>
 
 <footer>© 2026 MAKON — Ta'lim platformasi</footer>
@@ -128,7 +144,6 @@ Universitetlar yuklanmoqda...
 
 <!-- ASOSIY DASHBOARD -->
 <section id="dashboard" class="screen">
-
 <header>
 <div class="logo">MAK<span>ON</span></div>
 <button onclick="logout()">Chiqish</button>
@@ -139,6 +154,7 @@ Universitetlar yuklanmoqda...
 <h1 id="greeting">Xush kelibsiz!</h1>
 <p>Bilim olish va o‘z ustingizda ishlashni boshlang.</p>
 <div id="selectedUniversity" class="selected-info"></div>
+<div id="selectedFaculty" class="selected-info"></div>
 </div>
 
 <h2>Asosiy bo‘limlar</h2>
@@ -187,33 +203,25 @@ stroke-linecap="round" stroke-linejoin="round">
 <div id="subjects" class="section">
 <br><button class="back" onclick="back()">← Orqaga</button>
 <h2>📚 Fanlar</h2>
-<p style="margin-top:12px;color:#718096">
-Fanlar ro‘yxati keyingi bosqichda qo‘shiladi.
-</p>
+<p style="margin-top:12px;color:#718096">Fanlar ro‘yxati keyingi bosqichda qo‘shiladi.</p>
 </div>
 
 <div id="prepare" class="section">
 <br><button class="back" onclick="back()">← Orqaga</button>
 <h2>📖 Tayyorlanish</h2>
-<p style="margin-top:12px;color:#718096">
-Bu yerda fanlar va mavzular bo‘yicha darslar joylashadi.
-</p>
+<p style="margin-top:12px;color:#718096">Bu yerda fanlar va mavzular bo‘yicha darslar joylashadi.</p>
 </div>
 
 <div id="exam" class="section">
 <br><button class="back" onclick="back()">← Orqaga</button>
 <h2>📝 Imtihon topshirish</h2>
-<p style="margin-top:12px;color:#718096">
-Bu yerda testlar va imtihonlar bo‘ladi.
-</p>
+<p style="margin-top:12px;color:#718096">Bu yerda testlar va imtihonlar bo‘ladi.</p>
 </div>
 
 <div id="results" class="section">
 <br><button class="back" onclick="back()">← Orqaga</button>
 <h2>📊 Natijalarim</h2>
-<p style="margin-top:12px;color:#718096">
-Hozircha test natijalari mavjud emas.
-</p>
+<p style="margin-top:12px;color:#718096">Hozircha test natijalari mavjud emas.</p>
 </div>
 
 <div id="profile" class="section">
@@ -221,6 +229,7 @@ Hozircha test natijalari mavjud emas.
 <h2>👤 Profilim</h2>
 <p id="profileName" style="margin-top:12px"></p>
 <p id="profileUniversity" style="margin-top:10px"></p>
+<p id="profileFaculty" style="margin-top:10px"></p>
 </div>
 </main>
 
@@ -228,17 +237,16 @@ Hozircha test natijalari mavjud emas.
 </section>
 
 <script>
-// SUPABASE SOZLAMALARI
 const SUPABASE_URL = "https://gkymkgiffmwwqfbyqmqn.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Nhobv67ejkbJgv3AZTiChg_IzpjOlzJ";
 
-// FOYDALANUVCHI MA'LUMOTLARI
 let firstName = "";
 let lastName = "";
 let universities = [];
+let faculties = [];
 let chosenUniversity = null;
+let chosenFaculty = null;
 
-// EKRAN ALMASHTIRISH
 function show(id){
 document.querySelectorAll('.screen').forEach(s=>{
 s.classList.remove('active');
@@ -246,7 +254,6 @@ s.classList.remove('active');
 document.getElementById(id).classList.add('active');
 }
 
-// ISMNI QABUL QILISH
 function enter(){
 firstName = document.getElementById('firstName').value.trim();
 lastName = document.getElementById('lastName').value.trim();
@@ -260,9 +267,8 @@ show('universityScreen');
 loadUniversities();
 }
 
-// SUPABASEDAN UNIVERSITETLARNI OLISH
+// UNIVERSITETLARNI YUKLASH
 async function loadUniversities(){
-
 const status = document.getElementById('universityStatus');
 const list = document.getElementById('universityList');
 
@@ -270,12 +276,9 @@ status.textContent = "Universitetlar yuklanmoqda...";
 list.innerHTML = "";
 
 try{
-
 const response = await fetch(
-SUPABASE_URL +
-"/rest/v1/universities?select=id,name,region&order=name.asc",
+SUPABASE_URL + "/rest/v1/universities?select=id,name,region&order=name.asc",
 {
-method:"GET",
 headers:{
 "apikey":SUPABASE_KEY,
 "Authorization":"Bearer "+SUPABASE_KEY
@@ -283,54 +286,37 @@ headers:{
 }
 );
 
-if(!response.ok){
-throw new Error("HTTP "+response.status);
-}
+if(!response.ok) throw new Error("HTTP "+response.status);
 
 universities = await response.json();
 
-if(!Array.isArray(universities)){
-throw new Error("Ma'lumotlar formati noto‘g‘ri");
-}
+if(!Array.isArray(universities)) throw new Error("Ma'lumot formati noto‘g‘ri");
 
 if(universities.length === 0){
 status.textContent = "Hozircha universitetlar mavjud emas.";
 return;
 }
 
-status.textContent =
-"Jami "+universities.length+" ta universitet topildi.";
-
 filterUniversities();
 
 }catch(error){
-
-console.error(error);
-
-status.textContent =
-"Universitetlarni yuklab bo‘lmadi. Internet yoki Supabase sozlamalarini tekshiring.";
-
+console.error("Universitet xatosi:",error);
+status.textContent = "Universitetlarni yuklab bo‘lmadi. Xatolik: "+error.message;
 }
 }
 
-// UNIVERSITET VA VILOYAT BO‘YICHA QIDIRISH
+// UNIVERSITET QIDIRISH
 function filterUniversities(){
-
-const query = document.getElementById('universitySearch')
-.value.trim().toLowerCase();
-
+const query = document.getElementById('universitySearch').value.trim().toLowerCase();
 const list = document.getElementById('universityList');
 const status = document.getElementById('universityStatus');
 
 list.innerHTML = "";
 
 const filtered = universities.filter(u=>{
-
 const name = (u.name || "").toLowerCase();
 const region = (u.region || "").toLowerCase();
-
 return name.includes(query) || region.includes(query);
-
 });
 
 if(filtered.length === 0){
@@ -338,11 +324,9 @@ status.textContent = "Hech qanday universitet topilmadi.";
 return;
 }
 
-status.textContent =
-filtered.length+" ta universitet topildi.";
+status.textContent = filtered.length+" ta universitet topildi.";
 
 filtered.forEach(u=>{
-
 const button = document.createElement('button');
 button.className = "university-item";
 
@@ -354,21 +338,106 @@ region.textContent = u.region || "Viloyat ko‘rsatilmagan";
 
 button.appendChild(title);
 button.appendChild(region);
-
-button.addEventListener('click',()=>{
-selectUniversity(u);
-});
-
+button.addEventListener('click',()=>selectUniversity(u));
 list.appendChild(button);
-
 });
-
 }
 
-// UNIVERSITETNI TANLASH
-function selectUniversity(university){
-
+// UNIVERSITET TANLANGANDA FAKULTETLARNI YUKLASH
+async function selectUniversity(university){
 chosenUniversity = university;
+chosenFaculty = null;
+
+document.getElementById('facultyUniversityName').textContent =
+"Tanlangan universitet: "+university.name;
+
+document.getElementById('facultySearch').value = "";
+show('facultyScreen');
+
+await loadFaculties(university.id);
+}
+
+// FAKULTETLARNI SUPABASEDAN OLISH
+async function loadFaculties(universityId){
+const status = document.getElementById('facultyStatus');
+const list = document.getElementById('facultyList');
+
+status.textContent = "Fakultetlar yuklanmoqda...";
+list.innerHTML = "";
+
+try{
+const response = await fetch(
+SUPABASE_URL +
+"/rest/v1/faculties?select=id,name,university_id&university_id=eq."+
+encodeURIComponent(universityId)+"&order=name.asc",
+{
+headers:{
+"apikey":SUPABASE_KEY,
+"Authorization":"Bearer "+SUPABASE_KEY
+}
+}
+);
+
+if(!response.ok) throw new Error("HTTP "+response.status);
+
+faculties = await response.json();
+
+if(!Array.isArray(faculties)) throw new Error("Ma'lumot formati noto‘g‘ri");
+
+if(faculties.length === 0){
+status.textContent = "Bu universitet uchun fakultetlar hali kiritilmagan.";
+return;
+}
+
+filterFaculties();
+
+}catch(error){
+console.error("Fakultet xatosi:",error);
+status.textContent =
+"Fakultetlarni yuklab bo‘lmadi. Supabase ruxsatlarini tekshiring. Xatolik: "+error.message;
+}
+}
+
+// FAKULTET QIDIRISH
+function filterFaculties(){
+const query = document.getElementById('facultySearch').value.trim().toLowerCase();
+const list = document.getElementById('facultyList');
+const status = document.getElementById('facultyStatus');
+
+list.innerHTML = "";
+
+const filtered = faculties.filter(f=>
+(f.name || "").toLowerCase().includes(query)
+);
+
+if(filtered.length === 0){
+status.textContent = "Hech qanday fakultet topilmadi.";
+return;
+}
+
+status.textContent = filtered.length+" ta fakultet topildi.";
+
+filtered.forEach(f=>{
+const button = document.createElement('button');
+button.className = "university-item";
+
+const title = document.createElement('strong');
+title.textContent = f.name;
+
+const description = document.createElement('small');
+description.textContent = "Fakultetni tanlash uchun bosing";
+
+button.appendChild(title);
+button.appendChild(description);
+
+button.addEventListener('click',()=>selectFaculty(f));
+list.appendChild(button);
+});
+}
+
+// FAKULTET TANLASH
+function selectFaculty(faculty){
+chosenFaculty = faculty;
 
 document.getElementById('greeting').textContent =
 "Xush kelibsiz, "+firstName+"!";
@@ -377,47 +446,54 @@ document.getElementById('profileName').textContent =
 "Ism: "+firstName+" "+lastName;
 
 document.getElementById('profileUniversity').textContent =
-"Universitet: "+university.name;
+"Universitet: "+chosenUniversity.name;
+
+document.getElementById('profileFaculty').textContent =
+"Fakultet: "+chosenFaculty.name;
 
 document.getElementById('selectedUniversity').textContent =
-"🎓 "+university.name+" — "+(university.region || "");
+"🎓 "+chosenUniversity.name;
+
+document.getElementById('selectedFaculty').textContent =
+"🏛 "+chosenFaculty.name;
 
 show('dashboard');
+}
 
+// UNIVERSITETLARGA QAYTISH
+function backToUniversities(){
+show('universityScreen');
 }
 
 // BO‘LIMLARNI OCHISH
 function openSection(id){
-
 document.querySelectorAll('.section').forEach(s=>{
 s.classList.remove('active');
 });
-
 document.getElementById(id).classList.add('active');
-
 }
 
 function back(){
-
 document.querySelectorAll('.section').forEach(s=>{
 s.classList.remove('active');
 });
-
 }
 
 // CHIQISH
 function logout(){
-
 firstName = "";
 lastName = "";
 chosenUniversity = null;
+chosenFaculty = null;
+universities = [];
+faculties = [];
 
 document.getElementById('firstName').value = "";
 document.getElementById('lastName').value = "";
 document.getElementById('universitySearch').value = "";
+document.getElementById('facultySearch').value = "";
 
 show('home');
-
 }
 </script>
 
