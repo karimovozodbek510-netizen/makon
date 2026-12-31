@@ -5,183 +5,153 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MAKON — Ta'lim platformasi</title>
-
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  font-family: Arial, sans-serif;
-  background: #10254b;
-  color: white;
-}
-
-.screen {
-  min-height: 100vh;
-  display: none;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  padding: 25px;
-  background: linear-gradient(135deg, #10254b, #174d82);
-}
-
-.screen.active {
-  display: flex;
-}
-
-.logo {
-  font-size: clamp(55px, 10vw, 90px);
-  font-weight: bold;
-  letter-spacing: 8px;
-  margin-bottom: 25px;
-}
-
-.logo span {
-  color: #35c5e8;
-}
-
-.slogan {
-  color: #63ddf5;
-  font-size: clamp(17px, 3vw, 23px);
-  line-height: 1.8;
-  font-weight: bold;
-}
-
-h2 {
-  font-size: 30px;
-  margin-bottom: 20px;
-}
-
-input {
-  width: min(100%, 350px);
-  padding: 15px;
-  margin: 10px 0;
-  border: none;
-  border-radius: 10px;
-  font-size: 16px;
-  outline: none;
-}
-
-.btn {
-  margin-top: 30px;
-  padding: 15px 45px;
-  border: none;
-  border-radius: 30px;
-  background: #28c5e8;
-  color: #10254b;
-  font-size: 17px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: 0.3s;
-}
-
-.btn:hover {
-  background: white;
-  transform: translateY(-3px);
-}
-
-.small-text {
-  color: #d3e4f5;
-  font-size: 14px;
-  margin-top: 10px;
-}
-
-footer {
-  position: fixed;
-  bottom: 12px;
-  width: 100%;
-  text-align: center;
-  color: #b9c9df;
-  font-size: 12px;
-}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f6fc;color:#14264a}
+.screen{display:none;min-height:100vh}
+.screen.active{display:block}
+button{cursor:pointer;border:0}
+#home,#login{min-height:100vh;background:linear-gradient(135deg,#10254b,#174d82);color:white;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:25px}
+#home.active,#login.active{display:flex}
+.logo{font-size:65px;font-weight:bold;letter-spacing:7px;margin-bottom:20px}
+.logo span{color:#35c5e8}
+.slogan{color:#63ddf5;font-weight:bold;line-height:1.8}
+.btn{background:#28c5e8;color:#10254b;padding:14px 32px;border-radius:30px;font-size:16px;font-weight:bold;margin-top:25px}
+input{display:block;width:min(100%,330px);padding:14px;margin:12px auto;border:1px solid #ccd5e4;border-radius:10px;font-size:16px}
+header{background:#10254b;color:white;padding:20px 6%;display:flex;align-items:center;justify-content:space-between;gap:15px}
+header .logo{font-size:28px;margin:0}
+header button{background:#28c5e8;padding:10px 16px;border-radius:20px;font-weight:bold}
+main{max-width:1100px;margin:auto;padding:30px 20px}
+.welcome{background:linear-gradient(120deg,#174d82,#10254b);color:white;padding:30px;border-radius:18px;margin-bottom:25px}
+.welcome h1{font-size:28px;margin-bottom:12px}
+.welcome p{color:#d9e9fa}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:20px}
+.card{background:white;padding:25px;border-radius:16px;box-shadow:0 4px 18px #14264a12;cursor:pointer;transition:.2s}
+.card:hover{transform:translateY(-4px)}
+.card .emoji{font-size:32px;margin-bottom:15px}
+.card h3{margin-bottom:10px}
+.card p{color:#718096;line-height:1.5;font-size:14px}
+.section{display:none}
+.section.active{display:block}
+.back{background:#dceafa;color:#174d82;padding:11px 20px;border-radius:10px;margin-bottom:22px;font-weight:bold}
+.subject{padding:18px;background:white;border-radius:12px;margin:12px 0;cursor:pointer;border:1px solid #e5ebf4}
+.subject:hover{border-color:#28c5e8}
+footer{text-align:center;color:#8492a6;padding:25px;font-size:13px}
 </style>
 </head>
-
 <body>
 
-<!-- 1-EKRAN -->
-<section class="screen active" id="home">
-
-  <div class="logo">MAK<span>ON</span></div>
-
-  <div class="slogan">
-    Bilim ol, yuksaklarga uch,<br>
-    MAKON — muvaffaqiyatga eltuvchi kuch!
-  </div>
-
-  <button class="btn" onclick="showScreen('login')">
-    Boshlash
-  </button>
-
+<section id="home" class="screen active">
+<div class="logo">MAK<span>ON</span></div>
+<div class="slogan">Bilim ol, yuksaklarga uch,<br>MAKON — muvaffaqiyatga eltuvchi kuch!</div>
+<button class="btn" onclick="show('login')">Boshlash</button>
 </section>
 
-<!-- 2-EKRAN -->
-<section class="screen" id="login">
-
-  <h2>Platformaga kirish</h2>
-
-  <input
-    type="text"
-    id="firstName"
-    placeholder="Ismingiz"
-  >
-
-  <input
-    type="text"
-    id="lastName"
-    placeholder="Familiyangiz (ixtiyoriy)"
-  >
-
-  <button class="btn" onclick="enterPlatform()">
-    Davom etish
-  </button>
-
-  <p class="small-text">MAKON ta'lim platformasi</p>
-
+<section id="login" class="screen">
+<h2>Platformaga kirish</h2>
+<input id="firstName" placeholder="Ismingiz">
+<input id="lastName" placeholder="Familiyangiz (ixtiyoriy)">
+<button class="btn" onclick="enter()">Davom etish</button>
 </section>
 
-<!-- 3-EKRAN -->
-<section class="screen" id="dashboard">
+<section id="dashboard" class="screen">
+<header>
+<div class="logo">MAK<span>ON</span></div>
+<button onclick="logout()">Chiqish</button>
+</header>
+<main>
+<div class="welcome">
+<h1 id="greeting">Xush kelibsiz!</h1>
+<p>Bilim olish va o‘z ustingizda ishlashni boshlang.</p>
+</div>
 
-  <div class="logo">MAK<span>ON</span></div>
+<h2>Asosiy bo‘limlar</h2>
+<div class="grid">
+<div class="card" onclick="openSection('subjects')">
+<div class="emoji">📚</div>
+<h3>Fanlar</h3>
+<p>Universitet fanlarini ko‘ring va tanlang.</p>
+</div>
+<div class="card" onclick="openSection('prepare')">
+<div class="emoji">📖</div>
+<h3>Tayyorlanish</h3>
+<p>Mavzularni o‘rganing va bilim oling.</p>
+</div>
+<div class="card" onclick="openSection('exam')">
+<div class="emoji">📝</div>
+<h3>Imtihon topshirish</h3>
+<p>Testlar orqali bilimingizni sinang.</p>
+</div>
+<div class="card" onclick="openSection('results')">
+<div class="emoji">📊</div>
+<h3>Natijalarim</h3>
+<p>Test natijalaringizni kuzating.</p>
+</div>
+<div class="card" onclick="openSection('profile')">
+<div class="emoji">👤</div>
+<h3>Profilim</h3>
+<p>Shaxsiy ma'lumotlaringizni ko‘ring.</p>
+</div>
+</div>
 
-  <h2 id="userGreeting">Xush kelibsiz!</h2>
+<div id="subjects" class="section">
+<br><button class="back" onclick="back()">← Orqaga</button>
+<h2>📚 Fanlar</h2>
+<p style="margin-top:12px;color:#718096">Fanlar ro‘yxati keyingi bosqichda qo‘shiladi.</p>
+</div>
 
-  <p class="slogan">Ta'lim sayohatingizni boshlang!</p>
+<div id="prepare" class="section">
+<br><button class="back" onclick="back()">← Orqaga</button>
+<h2>📖 Tayyorlanish</h2>
+<p style="margin-top:12px;color:#718096">Bu yerda fanlar va mavzular bo‘yicha darslar joylashadi.</p>
+</div>
 
+<div id="exam" class="section">
+<br><button class="back" onclick="back()">← Orqaga</button>
+<h2>📝 Imtihon topshirish</h2>
+<p style="margin-top:12px;color:#718096">Bu yerda testlar va imtihonlar bo‘ladi.</p>
+</div>
+
+<div id="results" class="section">
+<br><button class="back" onclick="back()">← Orqaga</button>
+<h2>📊 Natijalarim</h2>
+<p style="margin-top:12px;color:#718096">Hozircha test natijalari mavjud emas.</p>
+</div>
+
+<div id="profile" class="section">
+<br><button class="back" onclick="back()">← Orqaga</button>
+<h2>👤 Profilim</h2>
+<p id="profileName" style="margin-top:12px"></p>
+</div>
+</main>
+<footer>© 2026 MAKON — Ta'lim platformasi</footer>
 </section>
-
-<footer>© 2026 MAKON</footer>
 
 <script>
-function showScreen(screenId) {
-  document.querySelectorAll(".screen").forEach(screen => {
-    screen.classList.remove("active");
-  });
-
-  document.getElementById(screenId).classList.add("active");
+function show(id){
+document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
 }
 
-function enterPlatform() {
-  const name = document.getElementById("firstName").value.trim();
-  const surname = document.getElementById("lastName").value.trim();
+function enter(){
+let name=document.getElementById('firstName').value.trim();
+let surname=document.getElementById('lastName').value.trim();
+if(!name){alert("Ismingizni kiriting!");return;}
+document.getElementById('greeting').textContent="Xush kelibsiz, "+name+"!";
+document.getElementById('profileName').textContent="Ism: "+name+" "+surname;
+show('dashboard');
+}
 
-  if (!name) {
-    alert("Iltimos, ismingizni kiriting!");
-    return;
-  }
+function logout(){show('home');}
 
-  document.getElementById("userGreeting").textContent =
-    "Xush kelibsiz, " + name + " " + surname + "!";
+function openSection(id){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
 
-  showScreen("dashboard");
+function back(){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
 }
 </script>
-
 </body>
 </html>
