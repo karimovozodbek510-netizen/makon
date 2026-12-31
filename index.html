@@ -2,179 +2,186 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MAKON — Ta'lim platformasi</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAKON — Ta'lim platformasi</title>
 
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
 
-    body {
-      font-family: Arial, sans-serif;
-      background: #10254b;
-      color: white;
-      min-height: 100vh;
-    }
+body {
+  font-family: Arial, sans-serif;
+  background: #10254b;
+  color: white;
+}
 
-    .hero {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 25px;
-      background: linear-gradient(135deg, #10254b, #174d82);
-    }
+.screen {
+  min-height: 100vh;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 25px;
+  background: linear-gradient(135deg, #10254b, #174d82);
+}
 
-    .logo {
-      font-size: clamp(55px, 10vw, 90px);
-      font-weight: bold;
-      letter-spacing: 8px;
-      margin-bottom: 25px;
-    }
+.screen.active {
+  display: flex;
+}
 
-    .logo span {
-      color: #35c5e8;
-    }
+.logo {
+  font-size: clamp(55px, 10vw, 90px);
+  font-weight: bold;
+  letter-spacing: 8px;
+  margin-bottom: 25px;
+}
 
-    .slogan {
-      color: #63ddf5;
-      font-size: clamp(17px, 3vw, 23px);
-      line-height: 1.8;
-      font-weight: bold;
-    }
+.logo span {
+  color: #35c5e8;
+}
 
-    .btn {
-      margin-top: 45px;
-      padding: 15px 45px;
-      border: none;
-      border-radius: 30px;
-      background: #28c5e8;
-      color: #10254b;
-      font-size: 17px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: 0.3s;
-    }
+.slogan {
+  color: #63ddf5;
+  font-size: clamp(17px, 3vw, 23px);
+  line-height: 1.8;
+  font-weight: bold;
+}
 
-    .btn:hover {
-      background: white;
-      transform: translateY(-3px);
-    }
+h2 {
+  font-size: 30px;
+  margin-bottom: 20px;
+}
 
-    .welcome {
-      display: none;
-      width: min(100%, 350px);
-      margin-top: 30px;
-      padding: 25px;
-      border-radius: 18px;
-      background: white;
-      color: #14264a;
-    }
+input {
+  width: min(100%, 350px);
+  padding: 15px;
+  margin: 10px 0;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  outline: none;
+}
 
-    .welcome h2 {
-      margin-bottom: 10px;
-    }
+.btn {
+  margin-top: 30px;
+  padding: 15px 45px;
+  border: none;
+  border-radius: 30px;
+  background: #28c5e8;
+  color: #10254b;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
 
-    input {
-      width: 100%;
-      padding: 13px;
-      margin-top: 15px;
-      border: 1px solid #ccd5e4;
-      border-radius: 9px;
-      font-size: 16px;
-    }
+.btn:hover {
+  background: white;
+  transform: translateY(-3px);
+}
 
-    .welcome .btn {
-      width: 100%;
-      margin-top: 20px;
-    }
+.small-text {
+  color: #d3e4f5;
+  font-size: 14px;
+  margin-top: 10px;
+}
 
-    footer {
-      position: absolute;
-      bottom: 12px;
-      width: 100%;
-      text-align: center;
-      color: #b9c9df;
-      font-size: 12px;
-    }
-
-    @media (max-height: 600px) {
-      .hero {
-        min-height: 100vh;
-      }
-
-      footer {
-        position: static;
-        padding: 15px;
-      }
-    }
-  </style>
+footer {
+  position: fixed;
+  bottom: 12px;
+  width: 100%;
+  text-align: center;
+  color: #b9c9df;
+  font-size: 12px;
+}
+</style>
 </head>
 
 <body>
 
-  <main class="hero">
+<!-- 1-EKRAN -->
+<section class="screen active" id="home">
 
-    <div class="logo">MAK<span>ON</span></div>
+  <div class="logo">MAK<span>ON</span></div>
 
-    <div class="slogan">
-      Bilim ol, yuksaklarga uch,<br>
-      MAKON — muvaffaqiyatga eltuvchi kuch!
-    </div>
+  <div class="slogan">
+    Bilim ol, yuksaklarga uch,<br>
+    MAKON — muvaffaqiyatga eltuvchi kuch!
+  </div>
 
-    <button class="btn" onclick="showWelcome()">
-      Boshlash
-    </button>
+  <button class="btn" onclick="showScreen('login')">
+    Boshlash
+  </button>
 
-    <div class="welcome" id="welcome">
-      <h2>Platformaga kirish</h2>
+</section>
 
-      <input
-        type="text"
-        id="firstName"
-        placeholder="Ismingiz"
-      >
+<!-- 2-EKRAN -->
+<section class="screen" id="login">
 
-      <input
-        type="text"
-        id="lastName"
-        placeholder="Familiyangiz (ixtiyoriy)"
-      >
+  <h2>Platformaga kirish</h2>
 
-      <button class="btn" onclick="enterPlatform()">
-        Davom etish
-      </button>
-    </div>
+  <input
+    type="text"
+    id="firstName"
+    placeholder="Ismingiz"
+  >
 
-  </main>
+  <input
+    type="text"
+    id="lastName"
+    placeholder="Familiyangiz (ixtiyoriy)"
+  >
 
-  <footer>
-    © 2026 MAKON
-  </footer>
+  <button class="btn" onclick="enterPlatform()">
+    Davom etish
+  </button>
 
-  <script>
-    function showWelcome() {
-      document.getElementById("welcome").style.display = "block";
-    }
+  <p class="small-text">MAKON ta'lim platformasi</p>
 
-    function enterPlatform() {
-      const name = document.getElementById("firstName").value.trim();
-      const surname = document.getElementById("lastName").value.trim();
+</section>
 
-      if (!name) {
-        alert("Iltimos, ismingizni kiriting!");
-        return;
-      }
+<!-- 3-EKRAN -->
+<section class="screen" id="dashboard">
 
-      alert("Xush kelibsiz, " + name + " " + surname + "!");
-    }
-  </script>
+  <div class="logo">MAK<span>ON</span></div>
+
+  <h2 id="userGreeting">Xush kelibsiz!</h2>
+
+  <p class="slogan">Ta'lim sayohatingizni boshlang!</p>
+
+</section>
+
+<footer>© 2026 MAKON</footer>
+
+<script>
+function showScreen(screenId) {
+  document.querySelectorAll(".screen").forEach(screen => {
+    screen.classList.remove("active");
+  });
+
+  document.getElementById(screenId).classList.add("active");
+}
+
+function enterPlatform() {
+  const name = document.getElementById("firstName").value.trim();
+  const surname = document.getElementById("lastName").value.trim();
+
+  if (!name) {
+    alert("Iltimos, ismingizni kiriting!");
+    return;
+  }
+
+  document.getElementById("userGreeting").textContent =
+    "Xush kelibsiz, " + name + " " + surname + "!";
+
+  showScreen("dashboard");
+}
+</script>
 
 </body>
 </html>
