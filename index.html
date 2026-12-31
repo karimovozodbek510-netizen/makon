@@ -5,40 +5,53 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MAKON — Ta'lim platformasi</title>
+
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
     body {
       font-family: Arial, sans-serif;
-      background: #f4f7fc;
-      color: #14264a;
-    }
-    header {
       background: #10254b;
       color: white;
-      padding: 22px 8%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      min-height: 100vh;
     }
-    .logo { font-size: 28px; font-weight: bold; letter-spacing: 3px; }
-    .logo span { color: #35c5e8; }
+
     .hero {
-      min-height: 75vh;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 35px 20px;
+      padding: 25px;
       background: linear-gradient(135deg, #10254b, #174d82);
-      color: white;
     }
-    .hero h1 { font-size: clamp(34px, 6vw, 58px); margin-bottom: 20px; }
-    .hero p { font-size: 18px; line-height: 1.7; max-width: 650px; }
-    .slogan { margin-top: 25px; color: #63ddf5; font-weight: bold; }
+
+    .logo {
+      font-size: clamp(55px, 10vw, 90px);
+      font-weight: bold;
+      letter-spacing: 8px;
+      margin-bottom: 25px;
+    }
+
+    .logo span {
+      color: #35c5e8;
+    }
+
+    .slogan {
+      color: #63ddf5;
+      font-size: clamp(17px, 3vw, 23px);
+      line-height: 1.8;
+      font-weight: bold;
+    }
+
     .btn {
-      margin-top: 30px;
-      padding: 15px 35px;
+      margin-top: 45px;
+      padding: 15px 45px;
       border: none;
       border-radius: 30px;
       background: #28c5e8;
@@ -46,17 +59,28 @@
       font-size: 17px;
       font-weight: bold;
       cursor: pointer;
+      transition: 0.3s;
     }
-    .btn:hover { background: #fff; }
+
+    .btn:hover {
+      background: white;
+      transform: translateY(-3px);
+    }
+
     .welcome {
       display: none;
-      background: white;
-      padding: 30px;
-      border-radius: 18px;
-      margin-top: 25px;
-      color: #14264a;
       width: min(100%, 350px);
+      margin-top: 30px;
+      padding: 25px;
+      border-radius: 18px;
+      background: white;
+      color: #14264a;
     }
+
+    .welcome h2 {
+      margin-bottom: 10px;
+    }
+
     input {
       width: 100%;
       padding: 13px;
@@ -65,58 +89,92 @@
       border-radius: 9px;
       font-size: 16px;
     }
-    footer { text-align: center; padding: 20px; color: #64748b; }
-  </style>
-</head>
-<body>
 
-<header>
-  <div class="logo">MAK<span>ON</span></div>
-  <div>TA'LIM PLATFORMASI</div>
-</header>
-
-<section class="hero">
-  <h1>MAKON ga xush kelibsiz!</h1>
-  <p>
-    Universitet talabalari uchun bilim olish,
-    imtihonlarga tayyorlanish va o‘z bilimini sinash
-    imkoniyatini beruvchi zamonaviy ta'lim platformasi.
-  </p>
-
-  <div class="slogan">
-    Bilim ol, yuksaklarga uch,<br>
-    MAKON — muvaffaqiyatga eltuvchi kuch!
-  </div>
-
-  <button class="btn" onclick="showWelcome()">Boshlash</button>
-
-  <div class="welcome" id="welcome">
-    <h2>Platformaga kirish</h2>
-    <input id="firstName" placeholder="Ismingiz">
-    <input id="lastName" placeholder="Familiyangiz (ixtiyoriy)">
-    <button class="btn" onclick="enterPlatform()">Davom etish</button>
-  </div>
-</section>
-
-<footer>© 2026 MAKON — Barcha huquqlar himoyalangan.</footer>
-
-<script>
-  function showWelcome() {
-    document.getElementById("welcome").style.display = "block";
-  }
-
-  function enterPlatform() {
-    const name = document.getElementById("firstName").value.trim();
-    const surname = document.getElementById("lastName").value.trim();
-
-    if (!name) {
-      alert("Iltimos, ismingizni kiriting!");
-      return;
+    .welcome .btn {
+      width: 100%;
+      margin-top: 20px;
     }
 
-    alert("Xush kelibsiz, " + name + " " + surname + "!");
-  }
-</script>
+    footer {
+      position: absolute;
+      bottom: 12px;
+      width: 100%;
+      text-align: center;
+      color: #b9c9df;
+      font-size: 12px;
+    }
+
+    @media (max-height: 600px) {
+      .hero {
+        min-height: 100vh;
+      }
+
+      footer {
+        position: static;
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="hero">
+
+    <div class="logo">MAK<span>ON</span></div>
+
+    <div class="slogan">
+      Bilim ol, yuksaklarga uch,<br>
+      MAKON — muvaffaqiyatga eltuvchi kuch!
+    </div>
+
+    <button class="btn" onclick="showWelcome()">
+      Boshlash
+    </button>
+
+    <div class="welcome" id="welcome">
+      <h2>Platformaga kirish</h2>
+
+      <input
+        type="text"
+        id="firstName"
+        placeholder="Ismingiz"
+      >
+
+      <input
+        type="text"
+        id="lastName"
+        placeholder="Familiyangiz (ixtiyoriy)"
+      >
+
+      <button class="btn" onclick="enterPlatform()">
+        Davom etish
+      </button>
+    </div>
+
+  </main>
+
+  <footer>
+    © 2026 MAKON
+  </footer>
+
+  <script>
+    function showWelcome() {
+      document.getElementById("welcome").style.display = "block";
+    }
+
+    function enterPlatform() {
+      const name = document.getElementById("firstName").value.trim();
+      const surname = document.getElementById("lastName").value.trim();
+
+      if (!name) {
+        alert("Iltimos, ismingizni kiriting!");
+        return;
+      }
+
+      alert("Xush kelibsiz, " + name + " " + surname + "!");
+    }
+  </script>
 
 </body>
 </html>
