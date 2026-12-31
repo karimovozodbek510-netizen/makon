@@ -49,9 +49,11 @@ border-radius:10px;margin-bottom:22px;font-weight:bold}
 .subject{padding:18px;background:white;border-radius:12px;
 margin:12px 0;border:1px solid #e5ebf4}
 footer{text-align:center;color:#8492a6;padding:25px;font-size:13px}
-
-#universityScreen,#facultyScreen{display:none;min-height:100vh}
-#universityScreen.active,#facultyScreen.active{display:block}
+#universityScreen,#facultyScreen,#directionScreen,
+#courseScreen,#semesterScreen{display:none;min-height:100vh}
+#universityScreen.active,#facultyScreen.active,
+#directionScreen.active,#courseScreen.active,
+#semesterScreen.active{display:block}
 .select-box{max-width:700px;margin:35px auto;background:white;
 padding:28px;border-radius:18px;box-shadow:0 4px 18px #14264a12}
 .select-box h2{margin-bottom:12px}
@@ -68,6 +70,10 @@ color:#14264a;transition:.2s}
 .university-item small{color:#718096}
 .status{text-align:center;padding:20px;color:#718096}
 .selected-info{margin-top:12px;color:#d9e9fa;font-size:14px}
+.subject-item{padding:18px;background:white;border:1px solid #e5ebf4;
+border-radius:12px;margin:12px 0}
+.subject-item h3{margin-bottom:8px}
+.subject-item p{color:#718096;line-height:1.5}
 @media(max-width:600px){
 .logo{font-size:48px}
 .select-box{margin:20px 12px;padding:20px}
@@ -94,55 +100,101 @@ MAKON — muvaffaqiyatga eltuvchi kuch!
 <button class="btn" onclick="enter()">Davom etish</button>
 </section>
 
-<!-- UNIVERSITET TANLASH -->
+<!-- UNIVERSITET -->
 <section id="universityScreen" class="screen">
 <header>
 <div class="logo">MAK<span>ON</span></div>
 <button onclick="logout()">Chiqish</button>
 </header>
-
 <div class="select-box">
 <h2>Universitetingizni tanlang</h2>
 <p class="muted">Universitet yoki viloyat nomini yozib qidiring.</p>
-
 <div class="search-wrap">
 <span class="search-icon">🔎</span>
 <input id="universitySearch" placeholder="Masalan: Andijon yoki ADU..."
 oninput="filterUniversities()">
 </div>
-
-<div id="universityStatus" class="status">Universitetlar yuklanmoqda...</div>
+<div id="universityStatus" class="status">Yuklanmoqda...</div>
 <div id="universityList" class="university-list"></div>
 </div>
-<footer>© 2026 MAKON — Ta'lim platformasi</footer>
+<footer>© 2027 MAKON — Ta'lim platformasi</footer>
 </section>
 
-<!-- FAKULTET TANLASH -->
+<!-- FAKULTET -->
 <section id="facultyScreen" class="screen">
 <header>
 <div class="logo">MAK<span>ON</span></div>
 <button onclick="logout()">Chiqish</button>
 </header>
-
 <div class="select-box">
 <button class="back" onclick="backToUniversities()">← Universitetlarga qaytish</button>
 <h2>Fakultetingizni tanlang</h2>
 <p class="muted" id="facultyUniversityName"></p>
-
 <div class="search-wrap">
 <span class="search-icon">🔎</span>
 <input id="facultySearch" placeholder="Fakultet nomini yozing..."
 oninput="filterFaculties()">
 </div>
-
-<div id="facultyStatus" class="status">Fakultetlar yuklanmoqda...</div>
+<div id="facultyStatus" class="status">Yuklanmoqda...</div>
 <div id="facultyList" class="university-list"></div>
 </div>
-
-<footer>© 2026 MAKON — Ta'lim platformasi</footer>
+<footer>© 2027 MAKON — Ta'lim platformasi</footer>
 </section>
 
-<!-- ASOSIY DASHBOARD -->
+<!-- YO'NALISH -->
+<section id="directionScreen" class="screen">
+<header>
+<div class="logo">MAK<span>ON</span></div>
+<button onclick="logout()">Chiqish</button>
+</header>
+<div class="select-box">
+<button class="back" onclick="backToFaculties()">← Fakultetlarga qaytish</button>
+<h2>Ta'lim yo‘nalishingizni tanlang</h2>
+<p class="muted" id="directionFacultyName"></p>
+<div class="search-wrap">
+<span class="search-icon">🔎</span>
+<input id="directionSearch" placeholder="Yo‘nalishni qidiring..."
+oninput="filterDirections()">
+</div>
+<div id="directionStatus" class="status">Yuklanmoqda...</div>
+<div id="directionList" class="university-list"></div>
+</div>
+<footer>© 2027 MAKON — Ta'lim platformasi</footer>
+</section>
+
+<!-- KURS -->
+<section id="courseScreen" class="screen">
+<header>
+<div class="logo">MAK<span>ON</span></div>
+<button onclick="logout()">Chiqish</button>
+</header>
+<div class="select-box">
+<button class="back" onclick="backToDirections()">← Yo‘nalishlarga qaytish</button>
+<h2>Kursingizni tanlang</h2>
+<p class="muted" id="courseDirectionName"></p>
+<div id="courseStatus" class="status">Yuklanmoqda...</div>
+<div id="courseList" class="university-list"></div>
+</div>
+<footer>© 2027 MAKON — Ta'lim platformasi</footer>
+</section>
+
+<!-- SEMESTR -->
+<section id="semesterScreen" class="screen">
+<header>
+<div class="logo">MAK<span>ON</span></div>
+<button onclick="logout()">Chiqish</button>
+</header>
+<div class="select-box">
+<button class="back" onclick="backToCourses()">← Kurslarga qaytish</button>
+<h2>Semestrni tanlang</h2>
+<p class="muted" id="semesterCourseName"></p>
+<div id="semesterStatus" class="status">Yuklanmoqda...</div>
+<div id="semesterList" class="university-list"></div>
+</div>
+<footer>© 2027 MAKON — Ta'lim platformasi</footer>
+</section>
+
+<!-- DASHBOARD -->
 <section id="dashboard" class="screen">
 <header>
 <div class="logo">MAK<span>ON</span></div>
@@ -155,15 +207,18 @@ oninput="filterFaculties()">
 <p>Bilim olish va o‘z ustingizda ishlashni boshlang.</p>
 <div id="selectedUniversity" class="selected-info"></div>
 <div id="selectedFaculty" class="selected-info"></div>
+<div id="selectedDirection" class="selected-info"></div>
+<div id="selectedCourse" class="selected-info"></div>
+<div id="selectedSemester" class="selected-info"></div>
 </div>
 
 <h2>Asosiy bo‘limlar</h2>
-
 <div class="grid">
+
 <div class="card" onclick="openSection('subjects')">
 <div class="emoji">📚</div>
 <h3>Fanlar</h3>
-<p>Universitet fanlarini ko‘ring va tanlang.</p>
+<p>Tanlangan semestr fanlarini ko‘ring.</p>
 </div>
 
 <div class="card" onclick="openSection('prepare')">
@@ -203,25 +258,32 @@ stroke-linecap="round" stroke-linejoin="round">
 <div id="subjects" class="section">
 <br><button class="back" onclick="back()">← Orqaga</button>
 <h2>📚 Fanlar</h2>
-<p style="margin-top:12px;color:#718096">Fanlar ro‘yxati keyingi bosqichda qo‘shiladi.</p>
+<div id="subjectStatus" class="status">Fanlar yuklanmoqda...</div>
+<div id="subjectList"></div>
 </div>
 
 <div id="prepare" class="section">
 <br><button class="back" onclick="back()">← Orqaga</button>
 <h2>📖 Tayyorlanish</h2>
-<p style="margin-top:12px;color:#718096">Bu yerda fanlar va mavzular bo‘yicha darslar joylashadi.</p>
+<p style="margin-top:12px;color:#718096">
+Bu yerda fanlar va mavzular bo‘yicha darslar joylashadi.
+</p>
 </div>
 
 <div id="exam" class="section">
 <br><button class="back" onclick="back()">← Orqaga</button>
 <h2>📝 Imtihon topshirish</h2>
-<p style="margin-top:12px;color:#718096">Bu yerda testlar va imtihonlar bo‘ladi.</p>
+<p style="margin-top:12px;color:#718096">
+Bu yerda testlar va imtihonlar bo‘ladi.
+</p>
 </div>
 
 <div id="results" class="section">
 <br><button class="back" onclick="back()">← Orqaga</button>
 <h2>📊 Natijalarim</h2>
-<p style="margin-top:12px;color:#718096">Hozircha test natijalari mavjud emas.</p>
+<p style="margin-top:12px;color:#718096">
+Hozircha test natijalari mavjud emas.
+</p>
 </div>
 
 <div id="profile" class="section">
@@ -230,10 +292,12 @@ stroke-linecap="round" stroke-linejoin="round">
 <p id="profileName" style="margin-top:12px"></p>
 <p id="profileUniversity" style="margin-top:10px"></p>
 <p id="profileFaculty" style="margin-top:10px"></p>
+<p id="profileDirection" style="margin-top:10px"></p>
+<p id="profileCourse" style="margin-top:10px"></p>
+<p id="profileSemester" style="margin-top:10px"></p>
 </div>
 </main>
-
-<footer>© 2026 MAKON — Ta'lim platformasi</footer>
+<footer>© 2027 MAKON — Ta'lim platformasi</footer>
 </section>
 
 <script>
@@ -242,10 +306,19 @@ const SUPABASE_KEY = "sb_publishable_Nhobv67ejkbJgv3AZTiChg_IzpjOlzJ";
 
 let firstName = "";
 let lastName = "";
+
 let universities = [];
 let faculties = [];
+let directions = [];
+let courses = [];
+let semesters = [];
+let subjects = [];
+
 let chosenUniversity = null;
 let chosenFaculty = null;
+let chosenDirection = null;
+let chosenCourse = null;
+let chosenSemester = null;
 
 function show(id){
 document.querySelectorAll('.screen').forEach(s=>{
@@ -254,6 +327,69 @@ s.classList.remove('active');
 document.getElementById(id).classList.add('active');
 }
 
+function openSection(id){
+document.querySelectorAll('.section').forEach(s=>{
+s.classList.remove('active');
+});
+document.getElementById(id).classList.add('active');
+
+if(id === 'subjects') loadSubjects();
+}
+
+function back(){
+document.querySelectorAll('.section').forEach(s=>{
+s.classList.remove('active');
+});
+}
+
+// SUPABASEDAN MA'LUMOT OLISH
+async function getRows(table, query){
+const response = await fetch(
+SUPABASE_URL + "/rest/v1/" + table + "?" + query,
+{
+headers:{
+"apikey":SUPABASE_KEY,
+"Authorization":"Bearer " + SUPABASE_KEY
+}
+}
+);
+
+if(!response.ok){
+const message = await response.text();
+throw new Error("HTTP " + response.status + ": " + message);
+}
+
+return await response.json();
+}
+
+// UMUMIY RO'YXAT CHIQARISH
+function renderItems(list, items, titleField, descriptionField, onSelect){
+list.innerHTML = "";
+
+items.forEach(item=>{
+const button = document.createElement('button');
+button.className = "university-item";
+
+const title = document.createElement('strong');
+title.textContent = item[titleField];
+
+const description = document.createElement('small');
+description.textContent = descriptionField
+? item[descriptionField]
+: "Tanlash uchun bosing";
+
+button.appendChild(title);
+button.appendChild(description);
+button.addEventListener('click',()=>onSelect(item));
+list.appendChild(button);
+});
+}
+
+function setStatus(id, message){
+document.getElementById(id).textContent = message;
+}
+
+// BOSHLASH
 function enter(){
 firstName = document.getElementById('firstName').value.trim();
 lastName = document.getElementById('lastName').value.trim();
@@ -267,180 +403,284 @@ show('universityScreen');
 loadUniversities();
 }
 
-// UNIVERSITETLARNI YUKLASH
+// UNIVERSITETLAR
 async function loadUniversities(){
-const status = document.getElementById('universityStatus');
-const list = document.getElementById('universityList');
-
-status.textContent = "Universitetlar yuklanmoqda...";
-list.innerHTML = "";
+setStatus('universityStatus',"Universitetlar yuklanmoqda...");
+document.getElementById('universityList').innerHTML = "";
 
 try{
-const response = await fetch(
-SUPABASE_URL + "/rest/v1/universities?select=id,name,region&order=name.asc",
-{
-headers:{
-"apikey":SUPABASE_KEY,
-"Authorization":"Bearer "+SUPABASE_KEY
-}
-}
+universities = await getRows(
+"universities",
+"select=id,name,region&order=name.asc"
 );
 
-if(!response.ok) throw new Error("HTTP "+response.status);
-
-universities = await response.json();
-
-if(!Array.isArray(universities)) throw new Error("Ma'lumot formati noto‘g‘ri");
-
 if(universities.length === 0){
-status.textContent = "Hozircha universitetlar mavjud emas.";
+setStatus('universityStatus',"Universitetlar mavjud emas.");
 return;
 }
 
 filterUniversities();
 
 }catch(error){
-console.error("Universitet xatosi:",error);
-status.textContent = "Universitetlarni yuklab bo‘lmadi. Xatolik: "+error.message;
+console.error(error);
+setStatus('universityStatus',"Universitetlarni yuklab bo‘lmadi: "+error.message);
 }
 }
 
-// UNIVERSITET QIDIRISH
 function filterUniversities(){
 const query = document.getElementById('universitySearch').value.trim().toLowerCase();
-const list = document.getElementById('universityList');
-const status = document.getElementById('universityStatus');
 
-list.innerHTML = "";
+const filtered = universities.filter(u=>
+(u.name || "").toLowerCase().includes(query) ||
+(u.region || "").toLowerCase().includes(query)
+);
 
-const filtered = universities.filter(u=>{
-const name = (u.name || "").toLowerCase();
-const region = (u.region || "").toLowerCase();
-return name.includes(query) || region.includes(query);
-});
+setStatus('universityStatus',filtered.length+" ta universitet topildi.");
 
-if(filtered.length === 0){
-status.textContent = "Hech qanday universitet topilmadi.";
-return;
+renderItems(
+document.getElementById('universityList'),
+filtered,
+"name",
+"region",
+selectUniversity
+);
 }
 
-status.textContent = filtered.length+" ta universitet topildi.";
-
-filtered.forEach(u=>{
-const button = document.createElement('button');
-button.className = "university-item";
-
-const title = document.createElement('strong');
-title.textContent = u.name;
-
-const region = document.createElement('small');
-region.textContent = u.region || "Viloyat ko‘rsatilmagan";
-
-button.appendChild(title);
-button.appendChild(region);
-button.addEventListener('click',()=>selectUniversity(u));
-list.appendChild(button);
-});
-}
-
-// UNIVERSITET TANLANGANDA FAKULTETLARNI YUKLASH
 async function selectUniversity(university){
 chosenUniversity = university;
 chosenFaculty = null;
+chosenDirection = null;
+chosenCourse = null;
+chosenSemester = null;
 
 document.getElementById('facultyUniversityName').textContent =
 "Tanlangan universitet: "+university.name;
 
 document.getElementById('facultySearch').value = "";
 show('facultyScreen');
-
 await loadFaculties(university.id);
 }
 
-// FAKULTETLARNI SUPABASEDAN OLISH
+// FAKULTETLAR
 async function loadFaculties(universityId){
-const status = document.getElementById('facultyStatus');
-const list = document.getElementById('facultyList');
-
-status.textContent = "Fakultetlar yuklanmoqda...";
-list.innerHTML = "";
+setStatus('facultyStatus',"Fakultetlar yuklanmoqda...");
+document.getElementById('facultyList').innerHTML = "";
 
 try{
-const response = await fetch(
-SUPABASE_URL +
-"/rest/v1/faculties?select=id,name,university_id&university_id=eq."+
-encodeURIComponent(universityId)+"&order=name.asc",
-{
-headers:{
-"apikey":SUPABASE_KEY,
-"Authorization":"Bearer "+SUPABASE_KEY
-}
-}
+faculties = await getRows(
+"faculties",
+"select=id,name,university_id&university_id=eq."+encodeURIComponent(universityId)+"&order=name.asc"
 );
 
-if(!response.ok) throw new Error("HTTP "+response.status);
-
-faculties = await response.json();
-
-if(!Array.isArray(faculties)) throw new Error("Ma'lumot formati noto‘g‘ri");
-
 if(faculties.length === 0){
-status.textContent = "Bu universitet uchun fakultetlar hali kiritilmagan.";
+setStatus('facultyStatus',"Bu universitet uchun fakultetlar hali kiritilmagan.");
 return;
 }
 
 filterFaculties();
 
 }catch(error){
-console.error("Fakultet xatosi:",error);
-status.textContent =
-"Fakultetlarni yuklab bo‘lmadi. Supabase ruxsatlarini tekshiring. Xatolik: "+error.message;
+console.error(error);
+setStatus('facultyStatus',"Fakultetlarni yuklab bo‘lmadi: "+error.message);
 }
 }
 
-// FAKULTET QIDIRISH
 function filterFaculties(){
 const query = document.getElementById('facultySearch').value.trim().toLowerCase();
-const list = document.getElementById('facultyList');
-const status = document.getElementById('facultyStatus');
-
-list.innerHTML = "";
 
 const filtered = faculties.filter(f=>
 (f.name || "").toLowerCase().includes(query)
 );
 
-if(filtered.length === 0){
-status.textContent = "Hech qanday fakultet topilmadi.";
+setStatus('facultyStatus',filtered.length+" ta fakultet topildi.");
+
+renderItems(
+document.getElementById('facultyList'),
+filtered,
+"name",
+null,
+selectFaculty
+);
+}
+
+function selectFaculty(faculty){
+chosenFaculty = faculty;
+chosenDirection = null;
+chosenCourse = null;
+chosenSemester = null;
+
+document.getElementById('directionFacultyName').textContent =
+"Tanlangan fakultet: "+faculty.name;
+
+document.getElementById('directionSearch').value = "";
+show('directionScreen');
+loadDirections(faculty.id);
+}
+
+// YO'NALISHLAR
+async function loadDirections(facultyId){
+setStatus('directionStatus',"Yo‘nalishlar yuklanmoqda...");
+document.getElementById('directionList').innerHTML = "";
+
+try{
+directions = await getRows(
+"directions",
+"select=id,name,faculty_id&faculty_id=eq."+encodeURIComponent(facultyId)+"&order=name.asc"
+);
+
+if(directions.length === 0){
+setStatus('directionStatus',"Bu fakultet uchun yo‘nalishlar hali kiritilmagan.");
 return;
 }
 
-status.textContent = filtered.length+" ta fakultet topildi.";
+filterDirections();
 
-filtered.forEach(f=>{
-const button = document.createElement('button');
-button.className = "university-item";
-
-const title = document.createElement('strong');
-title.textContent = f.name;
-
-const description = document.createElement('small');
-description.textContent = "Fakultetni tanlash uchun bosing";
-
-button.appendChild(title);
-button.appendChild(description);
-
-button.addEventListener('click',()=>selectFaculty(f));
-list.appendChild(button);
-});
+}catch(error){
+console.error(error);
+setStatus('directionStatus',"Yo‘nalishlarni yuklab bo‘lmadi: "+error.message);
+}
 }
 
-// FAKULTET TANLASH
-function selectFaculty(faculty){
-chosenFaculty = faculty;
+function filterDirections(){
+const query = document.getElementById('directionSearch').value.trim().toLowerCase();
 
+const filtered = directions.filter(d=>
+(d.name || "").toLowerCase().includes(query)
+);
+
+setStatus('directionStatus',filtered.length+" ta yo‘nalish topildi.");
+
+renderItems(
+document.getElementById('directionList'),
+filtered,
+"name",
+null,
+selectDirection
+);
+}
+
+function selectDirection(direction){
+chosenDirection = direction;
+chosenCourse = null;
+chosenSemester = null;
+
+document.getElementById('courseDirectionName').textContent =
+"Tanlangan yo‘nalish: "+direction.name;
+
+show('courseScreen');
+loadCourses(direction.id);
+}
+
+// KURSLAR
+async function loadCourses(directionId){
+setStatus('courseStatus',"Kurslar yuklanmoqda...");
+document.getElementById('courseList').innerHTML = "";
+
+try{
+courses = await getRows(
+"study_courses",
+"select=id,direction_id,course_number&direction_id=eq."+encodeURIComponent(directionId)+"&order=course_number.asc"
+);
+
+if(courses.length === 0){
+setStatus('courseStatus',"Bu yo‘nalishda kurslar hali kiritilmagan.");
+return;
+}
+
+setStatus('courseStatus',courses.length+" ta kurs mavjud.");
+
+const items = courses.map(c=>({
+...c,
+courseLabel:c.course_number+"-kurs"
+}));
+
+renderItems(
+document.getElementById('courseList'),
+items,
+"courseLabel",
+null,
+selectCourse
+);
+
+}catch(error){
+console.error(error);
+setStatus('courseStatus',"Kurslarni yuklab bo‘lmadi: "+error.message);
+}
+}
+
+function selectCourse(course){
+chosenCourse = course;
+chosenSemester = null;
+
+document.getElementById('semesterCourseName').textContent =
+"Tanlangan kurs: "+course.course_number+"-kurs";
+
+show('semesterScreen');
+loadSemesters(course.id);
+}
+
+// SEMESTRLAR
+async function loadSemesters(courseId){
+setStatus('semesterStatus',"Semestrlar yuklanmoqda...");
+document.getElementById('semesterList').innerHTML = "";
+
+try{
+semesters = await getRows(
+"semesters",
+"select=id,course_id,semester_number&course_id=eq."+encodeURIComponent(courseId)+"&order=semester_number.asc"
+);
+
+if(semesters.length === 0){
+setStatus('semesterStatus',"Bu kurs uchun semestrlar hali kiritilmagan.");
+return;
+}
+
+setStatus('semesterStatus',semesters.length+" ta semestr mavjud.");
+
+const items = semesters.map(s=>({
+...s,
+semesterLabel:s.semester_number+"-semestr"
+}));
+
+renderItems(
+document.getElementById('semesterList'),
+items,
+"semesterLabel",
+null,
+selectSemester
+);
+
+}catch(error){
+console.error(error);
+setStatus('semesterStatus',"Semestrlarni yuklab bo‘lmadi: "+error.message);
+}
+}
+
+function selectSemester(semester){
+chosenSemester = semester;
+show('dashboard');
+updateDashboard();
+}
+
+// DASHBOARD MA'LUMOTLARI
+function updateDashboard(){
 document.getElementById('greeting').textContent =
 "Xush kelibsiz, "+firstName+"!";
+
+document.getElementById('selectedUniversity').textContent =
+"🎓 "+chosenUniversity.name;
+
+document.getElementById('selectedFaculty').textContent =
+"🏛 "+chosenFaculty.name;
+
+document.getElementById('selectedDirection').textContent =
+"📘 "+chosenDirection.name;
+
+document.getElementById('selectedCourse').textContent =
+"📚 "+chosenCourse.course_number+"-kurs";
+
+document.getElementById('selectedSemester').textContent =
+"📖 "+chosenSemester.semester_number+"-semestr";
 
 document.getElementById('profileName').textContent =
 "Ism: "+firstName+" "+lastName;
@@ -451,47 +691,104 @@ document.getElementById('profileUniversity').textContent =
 document.getElementById('profileFaculty').textContent =
 "Fakultet: "+chosenFaculty.name;
 
-document.getElementById('selectedUniversity').textContent =
-"🎓 "+chosenUniversity.name;
+document.getElementById('profileDirection').textContent =
+"Yo‘nalish: "+chosenDirection.name;
 
-document.getElementById('selectedFaculty').textContent =
-"🏛 "+chosenFaculty.name;
+document.getElementById('profileCourse').textContent =
+"Kurs: "+chosenCourse.course_number;
 
-show('dashboard');
+document.getElementById('profileSemester').textContent =
+"Semestr: "+chosenSemester.semester_number;
 }
 
-// UNIVERSITETLARGA QAYTISH
+// FANLARNI YUKLASH
+async function loadSubjects(){
+const status = document.getElementById('subjectStatus');
+const list = document.getElementById('subjectList');
+
+status.textContent = "Fanlar yuklanmoqda...";
+list.innerHTML = "";
+
+try{
+subjects = await getRows(
+"subjects",
+"select=id,semester_id,name,description,is_active&semester_id=eq."+
+encodeURIComponent(chosenSemester.id)+
+"&is_active=eq.true&order=name.asc"
+);
+
+if(subjects.length === 0){
+status.textContent = "Bu semestr uchun hozircha faol fanlar mavjud emas.";
+return;
+}
+
+status.textContent = subjects.length+" ta fan topildi.";
+
+subjects.forEach(subject=>{
+const card = document.createElement('div');
+card.className = "subject-item";
+
+const title = document.createElement('h3');
+title.textContent = "📘 "+subject.name;
+
+const description = document.createElement('p');
+description.textContent = subject.description || "Fan bo‘yicha ma'lumot hozircha kiritilmagan.";
+
+card.appendChild(title);
+card.appendChild(description);
+list.appendChild(card);
+});
+
+}catch(error){
+console.error(error);
+status.textContent = "Fanlarni yuklab bo‘lmadi: "+error.message;
+}
+}
+
+// ORQAGA QAYTISH
 function backToUniversities(){
 show('universityScreen');
 }
 
-// BO‘LIMLARNI OCHISH
-function openSection(id){
-document.querySelectorAll('.section').forEach(s=>{
-s.classList.remove('active');
-});
-document.getElementById(id).classList.add('active');
+function backToFaculties(){
+show('facultyScreen');
 }
 
-function back(){
-document.querySelectorAll('.section').forEach(s=>{
-s.classList.remove('active');
-});
+function backToDirections(){
+show('directionScreen');
+}
+
+function backToCourses(){
+show('courseScreen');
 }
 
 // CHIQISH
 function logout(){
 firstName = "";
 lastName = "";
-chosenUniversity = null;
-chosenFaculty = null;
+
 universities = [];
 faculties = [];
+directions = [];
+courses = [];
+semesters = [];
+subjects = [];
+
+chosenUniversity = null;
+chosenFaculty = null;
+chosenDirection = null;
+chosenCourse = null;
+chosenSemester = null;
 
 document.getElementById('firstName').value = "";
 document.getElementById('lastName').value = "";
 document.getElementById('universitySearch').value = "";
 document.getElementById('facultySearch').value = "";
+document.getElementById('directionSearch').value = "";
+
+document.querySelectorAll('.section').forEach(s=>{
+s.classList.remove('active');
+});
 
 show('home');
 }
