@@ -639,7 +639,7 @@ setStatus('semesterStatus',semesters.length+" ta semestr mavjud.");
 
 const items = semesters.map(s=>({
 ...s,
-semesterLabel:s.semester_number+"-semestr"
+semesterLabel:((chosenCourse.course_number - 1) * 2 + s.semester_number)+"-semestr"
 }));
 
 renderItems(
