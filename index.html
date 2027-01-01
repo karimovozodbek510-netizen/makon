@@ -680,7 +680,7 @@ document.getElementById('selectedCourse').textContent =
 "📚 "+chosenCourse.course_number+"-kurs";
 
 document.getElementById('selectedSemester').textContent =
-"📖 "+chosenSemester.semester_number+"-semestr";
+"📖 "+((chosenCourse.course_number - 1) * 2 + chosenSemester.semester_number)+"-semestr";
 
 document.getElementById('profileName').textContent =
 "Ism: "+firstName+" "+lastName;
@@ -698,7 +698,7 @@ document.getElementById('profileCourse').textContent =
 "Kurs: "+chosenCourse.course_number;
 
 document.getElementById('profileSemester').textContent =
-"Semestr: "+chosenSemester.semester_number;
+"Semestr: "+((chosenCourse.course_number - 1) * 2 + chosenSemester.semester_number);
 }
 
 // FANLARNI YUKLASH
