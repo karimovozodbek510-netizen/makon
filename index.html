@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MAKON — Ta'lim platformasi</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f3f6fc;color:#14264a}
@@ -48,7 +51,7 @@ footer{text-align:center;color:#8492a6;padding:25px;font-size:13px}
 .university-item:hover{border-color:#28c5e8;background:#f4fcff}
 .university-item strong{display:block;margin-bottom:6px}
 .university-item small{color:#718096}
-.status{text-align:center;padding:20px;color:#718096}
+.status{text-align:center;padding:20px;color:#718096;line-height:1.6}
 .selected-info{margin-top:12px;color:#d9e9fa;font-size:14px}
 .subject-item{padding:18px;background:white;border:1px solid #e5ebf4;border-radius:12px;margin:12px 0}
 .subject-item h3{margin-bottom:8px}
@@ -58,20 +61,31 @@ footer{text-align:center;color:#8492a6;padding:25px;font-size:13px}
 .test-option{display:block;padding:12px;margin:9px 0;background:white;border:1px solid #dce5f1;border-radius:10px;cursor:pointer}
 .test-option input{display:inline-block;width:auto;margin:0 8px 0 0}
 .test-button{background:#174d82;color:white;padding:12px 22px;border-radius:10px;margin-top:15px;font-weight:bold}
+.test-button:disabled{opacity:.5;cursor:not-allowed}
 .test-result{margin-top:15px;padding:14px;border-radius:10px;background:#e5f8ed;color:#17643a;line-height:1.7}
-@media(max-width:600px){.logo{font-size:48px}.select-box{margin:20px 12px;padding:20px}.welcome h1{font-size:23px}}
+.result-card{background:white;padding:18px;border:1px solid #e5ebf4;border-radius:12px;margin:12px 0;line-height:1.8}
+.result-percent{font-size:22px;font-weight:bold;color:#174d82}
+.action-button{background:#28c5e8;color:#10254b;padding:10px 18px;border-radius:10px;font-weight:bold;margin-top:12px}
+@media(max-width:600px){
+.logo{font-size:48px}
+.select-box{margin:20px 12px;padding:20px}
+.welcome h1{font-size:23px}
+}
 </style>
 </head>
+
 <body>
 
 <section id="home" class="screen active">
 <div class="logo">MAK<span>ON</span></div>
 <div class="slogan">Bilim ol, yuksaklarga uch,<br>MAKON — muvaffaqiyatga eltuvchi kuch!</div>
-<button class="btn" onclick="show('login')">Boshlash</button>
+<button class="btn" onclick="startPlatform()">Boshlash</button>
+<p id="startupStatus" style="margin-top:15px;font-size:13px"></p>
 </section>
 
 <section id="login" class="screen">
 <h2>Platformaga kirish</h2>
+<p style="margin-top:10px;color:#d9e9fa">Shaxsiy ma'lumotlaringizni kiriting.</p>
 <input id="firstName" placeholder="Ismingiz">
 <input id="lastName" placeholder="Familiyangiz (ixtiyoriy)">
 <button class="btn" onclick="enter()">Davom etish</button>
@@ -80,71 +94,108 @@ footer{text-align:center;color:#8492a6;padding:25px;font-size:13px}
 <section id="universityScreen" class="screen">
 <header><div class="logo">MAK<span>ON</span></div><button onclick="logout()">Chiqish</button></header>
 <div class="select-box">
-<h2>Universitetingizni tanlang</h2><p class="muted">Universitet yoki viloyat nomini yozib qidiring.</p>
+<h2>Universitetingizni tanlang</h2>
+<p class="muted">Universitet yoki viloyat nomini yozib qidiring.</p>
 <div class="search-wrap"><span class="search-icon">🔎</span><input id="universitySearch" placeholder="Masalan: Andijon yoki ADU..." oninput="filterUniversities()"></div>
-<div id="universityStatus" class="status">Yuklanmoqda...</div><div id="universityList" class="university-list"></div>
-</div><footer>© 2027 MAKON — Ta'lim platformasi</footer>
+<div id="universityStatus" class="status">Yuklanmoqda...</div>
+<div id="universityList" class="university-list"></div>
+</div>
+<footer>© 2027 MAKON — Ta'lim platformasi</footer>
 </section>
 
 <section id="facultyScreen" class="screen">
 <header><div class="logo">MAK<span>ON</span></div><button onclick="logout()">Chiqish</button></header>
 <div class="select-box">
 <button class="back" onclick="backToUniversities()">← Universitetlarga qaytish</button>
-<h2>Fakultetingizni tanlang</h2><p class="muted" id="facultyUniversityName"></p>
+<h2>Fakultetingizni tanlang</h2>
+<p class="muted" id="facultyUniversityName"></p>
 <div class="search-wrap"><span class="search-icon">🔎</span><input id="facultySearch" placeholder="Fakultet nomini yozing..." oninput="filterFaculties()"></div>
-<div id="facultyStatus" class="status">Yuklanmoqda...</div><div id="facultyList" class="university-list"></div>
-</div><footer>© 2027 MAKON — Ta'lim platformasi</footer>
+<div id="facultyStatus" class="status">Yuklanmoqda...</div>
+<div id="facultyList" class="university-list"></div>
+</div>
+<footer>© 2027 MAKON — Ta'lim platformasi</footer>
 </section>
 
 <section id="directionScreen" class="screen">
 <header><div class="logo">MAK<span>ON</span></div><button onclick="logout()">Chiqish</button></header>
 <div class="select-box">
 <button class="back" onclick="backToFaculties()">← Fakultetlarga qaytish</button>
-<h2>Ta'lim yo‘nalishingizni tanlang</h2><p class="muted" id="directionFacultyName"></p>
+<h2>Ta'lim yo‘nalishingizni tanlang</h2>
+<p class="muted" id="directionFacultyName"></p>
 <div class="search-wrap"><span class="search-icon">🔎</span><input id="directionSearch" placeholder="Yo‘nalishni qidiring..." oninput="filterDirections()"></div>
-<div id="directionStatus" class="status">Yuklanmoqda...</div><div id="directionList" class="university-list"></div>
-</div><footer>© 2027 MAKON — Ta'lim platformasi</footer>
+<div id="directionStatus" class="status">Yuklanmoqda...</div>
+<div id="directionList" class="university-list"></div>
+</div>
+<footer>© 2027 MAKON — Ta'lim platformasi</footer>
 </section>
 
 <section id="courseScreen" class="screen">
 <header><div class="logo">MAK<span>ON</span></div><button onclick="logout()">Chiqish</button></header>
 <div class="select-box">
 <button class="back" onclick="backToDirections()">← Yo‘nalishlarga qaytish</button>
-<h2>Kursingizni tanlang</h2><p class="muted" id="courseDirectionName"></p>
-<div id="courseStatus" class="status">Yuklanmoqda...</div><div id="courseList" class="university-list"></div>
-</div><footer>© 2027 MAKON — Ta'lim platformasi</footer>
+<h2>Kursingizni tanlang</h2>
+<p class="muted" id="courseDirectionName"></p>
+<div id="courseStatus" class="status">Yuklanmoqda...</div>
+<div id="courseList" class="university-list"></div>
+</div>
+<footer>© 2027 MAKON — Ta'lim platformasi</footer>
 </section>
 
 <section id="semesterScreen" class="screen">
 <header><div class="logo">MAK<span>ON</span></div><button onclick="logout()">Chiqish</button></header>
 <div class="select-box">
 <button class="back" onclick="backToCourses()">← Kurslarga qaytish</button>
-<h2>Semestrni tanlang</h2><p class="muted" id="semesterCourseName"></p>
-<div id="semesterStatus" class="status">Yuklanmoqda...</div><div id="semesterList" class="university-list"></div>
-</div><footer>© 2027 MAKON — Ta'lim platformasi</footer>
+<h2>Semestrni tanlang</h2>
+<p class="muted" id="semesterCourseName"></p>
+<div id="semesterStatus" class="status">Yuklanmoqda...</div>
+<div id="semesterList" class="university-list"></div>
+</div>
+<footer>© 2027 MAKON — Ta'lim platformasi</footer>
 </section>
 
 <section id="dashboard" class="screen">
 <header><div class="logo">MAK<span>ON</span></div><button onclick="logout()">Chiqish</button></header>
+
 <main>
 <div class="welcome">
-<h1 id="greeting">Xush kelibsiz!</h1><p>Bilim olish va o‘z ustingizda ishlashni boshlang.</p>
-<div id="selectedUniversity" class="selected-info"></div><div id="selectedFaculty" class="selected-info"></div>
-<div id="selectedDirection" class="selected-info"></div><div id="selectedCourse" class="selected-info"></div>
+<h1 id="greeting">Xush kelibsiz!</h1>
+<p>Bilim olish va o‘z ustingizda ishlashni boshlang.</p>
+<div id="selectedUniversity" class="selected-info"></div>
+<div id="selectedFaculty" class="selected-info"></div>
+<div id="selectedDirection" class="selected-info"></div>
+<div id="selectedCourse" class="selected-info"></div>
 <div id="selectedSemester" class="selected-info"></div>
 </div>
+
 <h2>Asosiy bo‘limlar</h2>
 <div class="grid">
-<div class="card" onclick="openSection('subjects')"><div class="emoji">📚</div><h3>Fanlar</h3><p>Tanlangan semestr fanlarini ko‘ring.</p></div>
-<div class="card" onclick="openSection('prepare')"><div class="emoji">📖</div><h3>Tayyorlanish</h3><p>Mavzularni o‘rganing va bilim oling.</p></div>
-<div class="card" onclick="openSection('exam')"><div class="emoji">📝</div><h3>Imtihon topshirish</h3><p>Testlar orqali bilimingizni sinang.</p></div>
-<div class="card" onclick="openSection('results')"><div class="emoji">📊</div><h3>Natijalarim</h3><p>Test natijalaringizni kuzating.</p></div>
-<div class="card" onclick="openSection('profile')"><div class="emoji">👤</div><h3>Profilim</h3><p>Shaxsiy ma'lumotlaringizni ko‘ring.</p></div>
+<div class="card" onclick="openSection('subjects')">
+<div class="emoji">📚</div><h3>Fanlar</h3>
+<p>Tanlangan semestr fanlarini ko‘ring.</p>
+</div>
+<div class="card" onclick="openSection('prepare')">
+<div class="emoji">📖</div><h3>Tayyorlanish</h3>
+<p>Mavzularni o‘rganing va konspektlarni o‘qing.</p>
+</div>
+<div class="card" onclick="openSection('exam')">
+<div class="emoji">📝</div><h3>Imtihon topshirish</h3>
+<p>Testlar orqali bilimingizni sinang.</p>
+</div>
+<div class="card" onclick="openSection('results')">
+<div class="emoji">📊</div><h3>Natijalarim</h3>
+<p>Imtihon natijalaringizni kuzating.</p>
+</div>
+<div class="card" onclick="openSection('profile')">
+<div class="emoji">👤</div><h3>Profilim</h3>
+<p>Shaxsiy ma'lumotlaringizni ko‘ring.</p>
+</div>
 </div>
 
 <div id="subjects" class="section">
-<br><button class="back" onclick="back()">← Orqaga</button><h2>📚 Fanlar</h2>
-<div id="subjectStatus" class="status">Fanlar yuklanmoqda...</div><div id="subjectList"></div>
+<br><button class="back" onclick="back()">← Orqaga</button>
+<h2>📚 Fanlar</h2>
+<div id="subjectStatus" class="status">Fanlar yuklanmoqda...</div>
+<div id="subjectList"></div>
 <div id="subjectDetail" style="display:none;margin-top:20px">
 <button class="back" onclick="closeSubject()">← Fanlarga qaytish</button>
 <h2 id="detailSubjectName"></h2>
@@ -154,170 +205,537 @@ footer{text-align:center;color:#8492a6;padding:25px;font-size:13px}
 </div>
 </div>
 
-<div id="prepare" class="section"><br><button class="back" onclick="back()">← Orqaga</button><h2>📖 Tayyorlanish</h2><p style="margin-top:12px;color:#718096">Bu yerda fanlar va mavzular bo‘yicha darslar joylashadi.</p></div>
-<div id="exam" class="section"><br><button class="back" onclick="back()">← Orqaga</button><h2>📝 Imtihon topshirish</h2><p style="margin-top:12px;color:#718096">Bu yerda testlar va imtihonlar bo‘ladi.</p></div>
-<div id="results" class="section"><br><button class="back" onclick="back()">← Orqaga</button><h2>📊 Natijalarim</h2><p style="margin-top:12px;color:#718096">Hozircha test natijalari mavjud emas.</p></div>
-<div id="profile" class="section"><br><button class="back" onclick="back()">← Orqaga</button><h2>👤 Profilim</h2><p id="profileName" style="margin-top:12px"></p><p id="profileUniversity" style="margin-top:10px"></p><p id="profileFaculty" style="margin-top:10px"></p><p id="profileDirection" style="margin-top:10px"></p><p id="profileCourse" style="margin-top:10px"></p><p id="profileSemester" style="margin-top:10px"></p></div>
-</main><footer>© 2027 MAKON — Ta'lim platformasi</footer>
+<div id="prepare" class="section">
+<br><button class="back" onclick="back()">← Orqaga</button>
+<h2>📖 Tayyorlanish</h2>
+<p class="muted" style="margin-top:10px">Fanlarni tanlang va mavzular bo‘yicha konspektlarni o‘rganing.</p>
+<div id="prepareStatus" class="status"></div>
+<div id="prepareSubjectList"></div>
+<div id="prepareDetail" style="display:none;margin-top:20px">
+<button class="back" onclick="closePrepareSubject()">← Fanlarga qaytish</button>
+<h2 id="prepareSubjectName"></h2>
+<p id="prepareSubjectDescription" class="muted" style="margin-top:10px"></p>
+<div id="prepareTopicList"></div>
+</div>
+</div>
+
+<div id="exam" class="section">
+<br><button class="back" onclick="back()">← Orqaga</button>
+<h2>📝 Imtihon topshirish</h2>
+<p class="muted" style="margin-top:10px">Imtihon topshirish uchun fanni tanlang.</p>
+<div id="examStatus" class="status"></div>
+<div id="examSubjectList"></div>
+<div id="examArea" style="display:none;margin-top:20px">
+<button class="back" onclick="closeExam()">← Fanlarga qaytish</button>
+<h2 id="examSubjectName"></h2>
+<div id="examQuiz" class="topic-test"></div>
+</div>
+</div>
+
+<div id="results" class="section">
+<br><button class="back" onclick="back()">← Orqaga</button>
+<h2>📊 Natijalarim</h2>
+<div id="resultsStatus" class="status">Natijalar yuklanmoqda...</div>
+<div id="resultsList"></div>
+</div>
+
+<div id="profile" class="section">
+<br><button class="back" onclick="back()">← Orqaga</button>
+<h2>👤 Profilim</h2>
+<p id="profileName" style="margin-top:15px"></p>
+<p id="profileUniversity" style="margin-top:10px"></p>
+<p id="profileFaculty" style="margin-top:10px"></p>
+<p id="profileDirection" style="margin-top:10px"></p>
+<p id="profileCourse" style="margin-top:10px"></p>
+<p id="profileSemester" style="margin-top:10px"></p>
+</div>
+
+</main>
+<footer>© 2027 MAKON — Ta'lim platformasi</footer>
 </section>
+
 <script>
 const SUPABASE_URL = "https://gkymkgiffmwwqfbyqmqn.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Nhobv67ejkbJgv3AZTiChg_IzpjOlzJ";
 
-let firstName="", lastName="";
-let universities=[], faculties=[], directions=[], courses=[], semesters=[], subjects=[];
-let chosenUniversity=null, chosenFaculty=null, chosenDirection=null, chosenCourse=null, chosenSemester=null;
+const sb = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+auth:{
+persistSession:true,
+autoRefreshToken:true,
+detectSessionInUrl:false
+}
+});
 
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+let currentUser=null;
+let studentProfile=null;
+
+let firstName="",lastName="";
+let universities=[],faculties=[],directions=[],courses=[],semesters=[],subjects=[];
+let chosenUniversity=null,chosenFaculty=null,chosenDirection=null,chosenCourse=null,chosenSemester=null;
+
+function show(id){
+document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+function setStatus(id,message){
+document.getElementById(id).textContent=message;
+}
 
 function openSection(id){
 document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
 document.getElementById(id).classList.add('active');
-if(id==='subjects'){
-document.getElementById('subjectList').style.display='block';
-document.getElementById('subjectStatus').style.display='block';
-document.getElementById('subjectDetail').style.display='none';
-loadSubjects();
-}}
 
-function back(){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));}
+if(id==='subjects'){
+resetSubjectView();
+loadSubjects();
+}
+if(id==='prepare'){
+resetPrepareView();
+loadPrepareSubjects();
+}
+if(id==='exam'){
+resetExamView();
+loadExamSubjects();
+}
+if(id==='results'){
+loadResults();
+}
+if(id==='profile'){
+updateDashboard();
+}
+}
+
+function back(){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+}
 
 async function getRows(table,query){
-const response=await fetch(SUPABASE_URL+"/rest/v1/"+table+"?"+query,{headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY}});
-if(!response.ok){const message=await response.text();throw new Error("HTTP "+response.status+": "+message);}
+const {data:{session}}=await sb.auth.getSession();
+const token=session?.access_token;
+if(!token)throw new Error("Kirish sessiyasi topilmadi. Sahifani yangilang.");
+
+const response=await fetch(SUPABASE_URL+"/rest/v1/"+table+"?"+query,{
+headers:{
+"apikey":SUPABASE_KEY,
+"Authorization":"Bearer "+token
+}
+});
+
+if(!response.ok){
+const message=await response.text();
+throw new Error("HTTP "+response.status+": "+message);
+}
 return await response.json();
 }
 
 function renderItems(list,items,titleField,descriptionField,onSelect){
 list.innerHTML="";
 items.forEach(item=>{
-const button=document.createElement('button');button.className="university-item";
-const title=document.createElement('strong');title.textContent=item[titleField];
-const description=document.createElement('small');description.textContent=descriptionField?item[descriptionField]:"Tanlash uchun bosing";
-button.appendChild(title);button.appendChild(description);button.addEventListener('click',()=>onSelect(item));list.appendChild(button);
-});}
+const button=document.createElement('button');
+button.className="university-item";
 
-function setStatus(id,message){document.getElementById(id).textContent=message;}
+const title=document.createElement('strong');
+title.textContent=item[titleField];
 
-function enter(){
-firstName=document.getElementById('firstName').value.trim();lastName=document.getElementById('lastName').value.trim();
-if(!firstName){alert("Ismingizni kiriting!");return;}show('universityScreen');loadUniversities();
+const description=document.createElement('small');
+description.textContent=descriptionField?(item[descriptionField]||""):"Tanlash uchun bosing";
+
+button.appendChild(title);
+button.appendChild(description);
+button.addEventListener('click',()=>onSelect(item));
+list.appendChild(button);
+});
 }
 
+/* AUTENTIFIKATSIYA VA AVTOMATIK KIRISH */
+
+async function initializeApp(){
+try{
+setStatus('startupStatus',"Platforma tekshirilmoqda...");
+
+let {data:{session},error}=await sb.auth.getSession();
+if(error)throw error;
+
+if(!session){
+const result=await sb.auth.signInAnonymously();
+if(result.error)throw result.error;
+session=result.data.session;
+}
+
+currentUser=session.user;
+
+const {data:profile,error:profileError}=await sb
+.from('student_profiles')
+.select('user_id,first_name,last_name,university_id,faculty_id,direction_id,course_id,semester_id')
+.eq('user_id',currentUser.id)
+.maybeSingle();
+
+if(profileError)throw profileError;
+
+if(profile){
+studentProfile=profile;
+await loadSavedProfile();
+show('dashboard');
+updateDashboard();
+setStatus('startupStatus',"");
+}else{
+show('home');
+setStatus('startupStatus',"");
+}
+
+}catch(error){
+console.error(error);
+setStatus('startupStatus',"Xatolik: "+error.message);
+}
+}
+
+function startPlatform(){
+if(studentProfile){
+show('dashboard');
+return;
+}
+show('login');
+}
+
+async function enter(){
+firstName=document.getElementById('firstName').value.trim();
+lastName=document.getElementById('lastName').value.trim();
+
+if(!firstName){
+alert("Ismingizni kiriting!");
+return;
+}
+
+show('universityScreen');
+await loadUniversities();
+}
+
+async function loadSavedProfile(){
+firstName=studentProfile.first_name||"";
+lastName=studentProfile.last_name||"";
+
+const [
+universityResult,
+facultyResult,
+directionResult,
+courseResult,
+semesterResult
+]=await Promise.all([
+sb.from('universities').select('id,name,region').eq('id',studentProfile.university_id).maybeSingle(),
+sb.from('faculties').select('id,name,university_id').eq('id',studentProfile.faculty_id).maybeSingle(),
+sb.from('directions').select('id,name,faculty_id').eq('id',studentProfile.direction_id).maybeSingle(),
+sb.from('study_courses').select('id,direction_id,course_number').eq('id',studentProfile.course_id).maybeSingle(),
+sb.from('semesters').select('id,course_id,semester_number').eq('id',studentProfile.semester_id).maybeSingle()
+]);
+
+if(universityResult.error)throw universityResult.error;
+if(facultyResult.error)throw facultyResult.error;
+if(directionResult.error)throw directionResult.error;
+if(courseResult.error)throw courseResult.error;
+if(semesterResult.error)throw semesterResult.error;
+
+chosenUniversity=universityResult.data;
+chosenFaculty=facultyResult.data;
+chosenDirection=directionResult.data;
+chosenCourse=courseResult.data;
+chosenSemester=semesterResult.data;
+
+if(!chosenUniversity||!chosenFaculty||!chosenDirection||!chosenCourse||!chosenSemester){
+throw new Error("Profil ma'lumotlarining ayrimlari topilmadi. Qayta ro‘yxatdan o‘tish kerak.");
+}
+}
+
+async function saveProfile(){
+if(!currentUser)throw new Error("Foydalanuvchi sessiyasi topilmadi.");
+
+const profileData={
+user_id:currentUser.id,
+first_name:firstName,
+last_name:lastName,
+university_id:chosenUniversity.id,
+faculty_id:chosenFaculty.id,
+direction_id:chosenDirection.id,
+course_id:chosenCourse.id,
+semester_id:chosenSemester.id
+};
+
+const {data,error}=await sb
+.from('student_profiles')
+.insert(profileData)
+.select()
+.single();
+
+if(error)throw error;
+studentProfile=data;
+}
+
+/* UNIVERSITETLAR */
+
 async function loadUniversities(){
-setStatus('universityStatus',"Universitetlar yuklanmoqda...");document.getElementById('universityList').innerHTML="";
-try{universities=await getRows("universities","select=id,name,region&order=name.asc");
-if(!universities.length){setStatus('universityStatus',"Universitetlar mavjud emas.");return;}filterUniversities();
-}catch(error){console.error(error);setStatus('universityStatus',"Universitetlarni yuklab bo‘lmadi: "+error.message);}
+setStatus('universityStatus',"Universitetlar yuklanmoqda...");
+document.getElementById('universityList').innerHTML="";
+
+try{
+universities=await getRows("universities","select=id,name,region&order=name.asc");
+if(!universities.length){
+setStatus('universityStatus',"Universitetlar mavjud emas.");
+return;
+}
+filterUniversities();
+}catch(error){
+console.error(error);
+setStatus('universityStatus',"Universitetlarni yuklab bo‘lmadi: "+error.message);
+}
 }
 
 function filterUniversities(){
 const query=document.getElementById('universitySearch').value.trim().toLowerCase();
-const filtered=universities.filter(u=>(u.name||"").toLowerCase().includes(query)||(u.region||"").toLowerCase().includes(query));
+const filtered=universities.filter(u=>
+(u.name||"").toLowerCase().includes(query)||
+(u.region||"").toLowerCase().includes(query)
+);
 setStatus('universityStatus',filtered.length+" ta universitet topildi.");
 renderItems(document.getElementById('universityList'),filtered,"name","region",selectUniversity);
 }
 
 async function selectUniversity(university){
-chosenUniversity=university;chosenFaculty=null;chosenDirection=null;chosenCourse=null;chosenSemester=null;
+chosenUniversity=university;
+chosenFaculty=null;
+chosenDirection=null;
+chosenCourse=null;
+chosenSemester=null;
+
 document.getElementById('facultyUniversityName').textContent="Tanlangan universitet: "+university.name;
-document.getElementById('facultySearch').value="";show('facultyScreen');await loadFaculties(university.id);
+document.getElementById('facultySearch').value="";
+show('facultyScreen');
+await loadFaculties(university.id);
 }
 
 async function loadFaculties(universityId){
-setStatus('facultyStatus',"Fakultetlar yuklanmoqda...");document.getElementById('facultyList').innerHTML="";
-try{faculties=await getRows("faculties","select=id,name,university_id&university_id=eq."+encodeURIComponent(universityId)+"&order=name.asc");
-if(!faculties.length){setStatus('facultyStatus',"Bu universitet uchun fakultetlar hali kiritilmagan.");return;}filterFaculties();
-}catch(error){console.error(error);setStatus('facultyStatus',"Fakultetlarni yuklab bo‘lmadi: "+error.message);}
+setStatus('facultyStatus',"Fakultetlar yuklanmoqda...");
+document.getElementById('facultyList').innerHTML="";
+
+try{
+faculties=await getRows("faculties","select=id,name,university_id&university_id=eq."+encodeURIComponent(universityId)+"&order=name.asc");
+if(!faculties.length){
+setStatus('facultyStatus',"Bu universitet uchun fakultetlar hali kiritilmagan.");
+return;
+}
+filterFaculties();
+}catch(error){
+console.error(error);
+setStatus('facultyStatus',"Fakultetlarni yuklab bo‘lmadi: "+error.message);
+}
 }
 
 function filterFaculties(){
-const query=document.getElementById('facultySearch').value.trim().toLowerCase();const filtered=faculties.filter(f=>(f.name||"").toLowerCase().includes(query));
-setStatus('facultyStatus',filtered.length+" ta fakultet topildi.");renderItems(document.getElementById('facultyList'),filtered,"name",null,selectFaculty);
+const query=document.getElementById('facultySearch').value.trim().toLowerCase();
+const filtered=faculties.filter(f=>(f.name||"").toLowerCase().includes(query));
+setStatus('facultyStatus',filtered.length+" ta fakultet topildi.");
+renderItems(document.getElementById('facultyList'),filtered,"name",null,selectFaculty);
 }
 
 function selectFaculty(faculty){
-chosenFaculty=faculty;chosenDirection=null;chosenCourse=null;chosenSemester=null;
+chosenFaculty=faculty;
+chosenDirection=null;
+chosenCourse=null;
+chosenSemester=null;
+
 document.getElementById('directionFacultyName').textContent="Tanlangan fakultet: "+faculty.name;
-document.getElementById('directionSearch').value="";show('directionScreen');loadDirections(faculty.id);
+document.getElementById('directionSearch').value="";
+show('directionScreen');
+loadDirections(faculty.id);
 }
 
+/* YO‘NALISHLAR */
+
 async function loadDirections(facultyId){
-setStatus('directionStatus',"Yo‘nalishlar yuklanmoqda...");document.getElementById('directionList').innerHTML="";
-try{directions=await getRows("directions","select=id,name,faculty_id&faculty_id=eq."+encodeURIComponent(facultyId)+"&order=name.asc");
-if(!directions.length){setStatus('directionStatus',"Bu fakultet uchun yo‘nalishlar hali kiritilmagan.");return;}filterDirections();
-}catch(error){console.error(error);setStatus('directionStatus',"Yo‘nalishlarni yuklab bo‘lmadi: "+error.message);}
+setStatus('directionStatus',"Yo‘nalishlar yuklanmoqda...");
+document.getElementById('directionList').innerHTML="";
+
+try{
+directions=await getRows("directions","select=id,name,faculty_id&faculty_id=eq."+encodeURIComponent(facultyId)+"&order=name.asc");
+if(!directions.length){
+setStatus('directionStatus',"Bu fakultet uchun yo‘nalishlar hali kiritilmagan.");
+return;
+}
+filterDirections();
+}catch(error){
+console.error(error);
+setStatus('directionStatus',"Yo‘nalishlarni yuklab bo‘lmadi: "+error.message);
+}
 }
 
 function filterDirections(){
-const query=document.getElementById('directionSearch').value.trim().toLowerCase();const filtered=directions.filter(d=>(d.name||"").toLowerCase().includes(query));
-setStatus('directionStatus',filtered.length+" ta yo‘nalish topildi.");renderItems(document.getElementById('directionList'),filtered,"name",null,selectDirection);
+const query=document.getElementById('directionSearch').value.trim().toLowerCase();
+const filtered=directions.filter(d=>(d.name||"").toLowerCase().includes(query));
+setStatus('directionStatus',filtered.length+" ta yo‘nalish topildi.");
+renderItems(document.getElementById('directionList'),filtered,"name",null,selectDirection);
 }
 
 function selectDirection(direction){
-chosenDirection=direction;chosenCourse=null;chosenSemester=null;
-document.getElementById('courseDirectionName').textContent="Tanlangan yo‘nalish: "+direction.name;show('courseScreen');loadCourses(direction.id);
+chosenDirection=direction;
+chosenCourse=null;
+chosenSemester=null;
+document.getElementById('courseDirectionName').textContent="Tanlangan yo‘nalish: "+direction.name;
+show('courseScreen');
+loadCourses(direction.id);
 }
 
+/* KURSLAR */
+
 async function loadCourses(directionId){
-setStatus('courseStatus',"Kurslar yuklanmoqda...");document.getElementById('courseList').innerHTML="";
-try{courses=await getRows("study_courses","select=id,direction_id,course_number&direction_id=eq."+encodeURIComponent(directionId)+"&order=course_number.asc");
-if(!courses.length){setStatus('courseStatus',"Bu yo‘nalishda kurslar hali kiritilmagan.");return;}
-setStatus('courseStatus',courses.length+" ta kurs mavjud.");const items=courses.map(c=>({...c,courseLabel:c.course_number+"-kurs"}));
+setStatus('courseStatus',"Kurslar yuklanmoqda...");
+document.getElementById('courseList').innerHTML="";
+
+try{
+courses=await getRows("study_courses","select=id,direction_id,course_number&direction_id=eq."+encodeURIComponent(directionId)+"&order=course_number.asc");
+if(!courses.length){
+setStatus('courseStatus',"Bu yo‘nalishda kurslar hali kiritilmagan.");
+return;
+}
+
+setStatus('courseStatus',courses.length+" ta kurs mavjud.");
+const items=courses.map(c=>({...c,courseLabel:c.course_number+"-kurs"}));
 renderItems(document.getElementById('courseList'),items,"courseLabel",null,selectCourse);
-}catch(error){console.error(error);setStatus('courseStatus',"Kurslarni yuklab bo‘lmadi: "+error.message);}
+
+}catch(error){
+console.error(error);
+setStatus('courseStatus',"Kurslarni yuklab bo‘lmadi: "+error.message);
+}
 }
 
 function selectCourse(course){
-chosenCourse=course;chosenSemester=null;document.getElementById('semesterCourseName').textContent="Tanlangan kurs: "+course.course_number+"-kurs";show('semesterScreen');loadSemesters(course.id);
+chosenCourse=course;
+chosenSemester=null;
+document.getElementById('semesterCourseName').textContent="Tanlangan kurs: "+course.course_number+"-kurs";
+show('semesterScreen');
+loadSemesters(course.id);
 }
+
+/* SEMESTRLAR */
 
 async function loadSemesters(courseId){
-setStatus('semesterStatus',"Semestrlar yuklanmoqda...");document.getElementById('semesterList').innerHTML="";
-try{semesters=await getRows("semesters","select=id,course_id,semester_number&course_id=eq."+encodeURIComponent(courseId)+"&order=semester_number.asc");
-if(!semesters.length){setStatus('semesterStatus',"Bu kurs uchun semestrlar hali kiritilmagan.");return;}
-setStatus('semesterStatus',semesters.length+" ta semestr mavjud.");
-const items=semesters.map(s=>({...s,semesterLabel:((chosenCourse.course_number-1)*2+s.semester_number)+"-semestr"}));
-renderItems(document.getElementById('semesterList'),items,"semesterLabel",null,selectSemester);
-}catch(error){console.error(error);setStatus('semesterStatus',"Semestrlarni yuklab bo‘lmadi: "+error.message);}
+setStatus('semesterStatus',"Semestrlar yuklanmoqda...");
+document.getElementById('semesterList').innerHTML="";
+
+try{
+semesters=await getRows("semesters","select=id,course_id,semester_number&course_id=eq."+encodeURIComponent(courseId)+"&order=semester_number.asc");
+
+if(!semesters.length){
+setStatus('semesterStatus',"Bu kurs uchun semestrlar hali kiritilmagan.");
+return;
 }
 
-function selectSemester(semester){chosenSemester=semester;show('dashboard');updateDashboard();}
+setStatus('semesterStatus',semesters.length+" ta semestr mavjud.");
+
+const items=semesters.map(s=>({
+...s,
+semesterLabel:((chosenCourse.course_number-1)*2+s.semester_number)+"-semestr"
+}));
+
+renderItems(document.getElementById('semesterList'),items,"semesterLabel",null,selectSemester);
+
+}catch(error){
+console.error(error);
+setStatus('semesterStatus',"Semestrlarni yuklab bo‘lmadi: "+error.message);
+}
+}
+
+async function selectSemester(semester){
+chosenSemester=semester;
+
+try{
+setStatus('semesterStatus',"Profil saqlanmoqda...");
+await saveProfile();
+show('dashboard');
+updateDashboard();
+}catch(error){
+console.error(error);
+alert("Profilni saqlashda xatolik: "+error.message);
+}
+}
+
+/* DASHBOARD VA PROFIL */
 
 function updateDashboard(){
 document.getElementById('greeting').textContent="Xush kelibsiz, "+firstName+"!";
-document.getElementById('selectedUniversity').textContent="🎓 "+chosenUniversity.name;
-document.getElementById('selectedFaculty').textContent="🏛 "+chosenFaculty.name;
-document.getElementById('selectedDirection').textContent="📘 "+chosenDirection.name;
-document.getElementById('selectedCourse').textContent="📚 "+chosenCourse.course_number+"-kurs";
-document.getElementById('selectedSemester').textContent="📖 "+((chosenCourse.course_number-1)*2+chosenSemester.semester_number)+"-semestr";
-document.getElementById('profileName').textContent="Ism: "+firstName+" "+lastName;
-document.getElementById('profileUniversity').textContent="Universitet: "+chosenUniversity.name;
-document.getElementById('profileFaculty').textContent="Fakultet: "+chosenFaculty.name;
-document.getElementById('profileDirection').textContent="Yo‘nalish: "+chosenDirection.name;
-document.getElementById('profileCourse').textContent="Kurs: "+chosenCourse.course_number;
-document.getElementById('profileSemester').textContent="Semestr: "+((chosenCourse.course_number-1)*2+chosenSemester.semester_number);
+
+document.getElementById('selectedUniversity').textContent="🎓 "+(chosenUniversity?.name||"");
+document.getElementById('selectedFaculty').textContent="🏛 "+(chosenFaculty?.name||"");
+document.getElementById('selectedDirection').textContent="📘 "+(chosenDirection?.name||"");
+document.getElementById('selectedCourse').textContent="📚 "+(chosenCourse?.course_number||"")+"-kurs";
+
+const semesterNumber=chosenCourse&&chosenSemester?
+((chosenCourse.course_number-1)*2+chosenSemester.semester_number):"";
+
+document.getElementById('selectedSemester').textContent="📖 "+semesterNumber+"-semestr";
+
+document.getElementById('profileName').textContent="Ism-familiya: "+firstName+" "+lastName;
+document.getElementById('profileUniversity').textContent="Universitet: "+(chosenUniversity?.name||"");
+document.getElementById('profileFaculty').textContent="Fakultet: "+(chosenFaculty?.name||"");
+document.getElementById('profileDirection').textContent="Yo‘nalish: "+(chosenDirection?.name||"");
+document.getElementById('profileCourse').textContent="Kurs: "+(chosenCourse?.course_number||"");
+document.getElementById('profileSemester').textContent="Semestr: "+semesterNumber;
+}
+
+/* FANLAR */
+
+function resetSubjectView(){
+document.getElementById('subjectList').style.display='block';
+document.getElementById('subjectStatus').style.display='block';
+document.getElementById('subjectDetail').style.display='none';
 }
 
 async function loadSubjects(){
-const status=document.getElementById('subjectStatus');const list=document.getElementById('subjectList');
-status.textContent="Fanlar yuklanmoqda...";list.innerHTML="";
-try{subjects=await getRows("subjects","select=id,semester_id,name,description,is_active&semester_id=eq."+encodeURIComponent(chosenSemester.id)+"&is_active=eq.true&order=name.asc");
-if(!subjects.length){status.textContent="Bu semestr uchun hozircha faol fanlar mavjud emas.";return;}
+const status=document.getElementById('subjectStatus');
+const list=document.getElementById('subjectList');
+status.textContent="Fanlar yuklanmoqda...";
+list.innerHTML="";
+
+try{
+subjects=await getRows("subjects","select=id,semester_id,name,description,is_active&semester_id=eq."+encodeURIComponent(chosenSemester.id)+"&is_active=eq.true&order=name.asc");
+
+if(!subjects.length){
+status.textContent="Bu semestr uchun hozircha faol fanlar mavjud emas.";
+return;
+}
+
 status.textContent=subjects.length+" ta fan topildi.";
+
 subjects.forEach(subject=>{
-const card=document.createElement('div');card.className="subject-item";card.style.cursor="pointer";
-const title=document.createElement('h3');title.textContent="📘 "+subject.name;
-const description=document.createElement('p');description.textContent=subject.description||"Fan bo‘yicha ma'lumot hozircha kiritilmagan.";
-card.appendChild(title);card.appendChild(description);list.appendChild(card);card.addEventListener('click',()=>openSubject(subject));
+const card=document.createElement('div');
+card.className="subject-item";
+card.style.cursor="pointer";
+
+const title=document.createElement('h3');
+title.textContent="📘 "+subject.name;
+
+const description=document.createElement('p');
+description.textContent=subject.description||"Fan bo‘yicha ma'lumot hozircha kiritilmagan.";
+
+card.appendChild(title);
+card.appendChild(description);
+list.appendChild(card);
+
+card.addEventListener('click',()=>openSubject(subject));
 });
-}catch(error){console.error(error);status.textContent="Fanlarni yuklab bo‘lmadi: "+error.message;}
+
+}catch(error){
+console.error(error);
+status.textContent="Fanlarni yuklab bo‘lmadi: "+error.message;
+}
 }
 
 async function openSubject(subject){
-document.getElementById('subjectList').style.display='none';document.getElementById('subjectStatus').style.display='none';document.getElementById('subjectDetail').style.display='block';
+document.getElementById('subjectList').style.display='none';
+document.getElementById('subjectStatus').style.display='none';
+document.getElementById('subjectDetail').style.display='block';
+
 document.getElementById('detailSubjectName').textContent=subject.name;
 document.getElementById('detailSubjectDescription').textContent=subject.description||"Bu fan bo‘yicha ma’lumot hozircha kiritilmagan.";
+
 await loadTopics(subject.id);
 }
 
@@ -326,10 +744,7 @@ const topicList=document.getElementById('topicList');
 topicList.innerHTML="Mavzular yuklanmoqda...";
 
 try{
-const topics=await getRows(
-"topics",
-"select=id,title,content,sort_order&subject_id=eq."+encodeURIComponent(subjectId)+"&is_active=eq.true&order=sort_order.asc"
-);
+const topics=await getRows("topics","select=id,title,content,sort_order&subject_id=eq."+encodeURIComponent(subjectId)+"&is_active=eq.true&order=sort_order.asc");
 
 topicList.innerHTML="";
 
@@ -338,10 +753,7 @@ topicList.textContent="Bu fan uchun mavzular hali kiritilmagan.";
 return;
 }
 
-for(let index=0;index<topics.length;index++){
-
-const topic=topics[index];
-
+topics.forEach((topic,index)=>{
 const item=document.createElement('div');
 item.className="subject-item";
 
@@ -351,11 +763,10 @@ title.textContent=(index+1)+". "+topic.title;
 const content=document.createElement('div');
 content.className="topic-content";
 content.style.display="none";
-content.style.whiteSpace="pre-line";
-content.style.marginTop="12px";
 content.textContent=topic.content||"Konspekt hali kiritilmagan.";
 
 const notesButton=document.createElement('button');
+notesButton.className="action-button";
 notesButton.textContent="📚 Konspektni ochish";
 
 notesButton.onclick=()=>{
@@ -365,13 +776,15 @@ notesButton.textContent=opened?"📚 Konspektni ochish":"📕 Konspektni yopish"
 };
 
 const testButton=document.createElement('button');
-testButton.textContent="📝 Test ishlash";
+testButton.className="test-button";
 testButton.style.marginLeft="10px";
+testButton.textContent="📝 Test ishlash";
 
 const testStatus=document.createElement('p');
 testStatus.style.marginTop="10px";
 
 const testContainer=document.createElement('div');
+testContainer.style.display="none";
 
 testButton.onclick=async()=>{
 if(testContainer.style.display==="block"){
@@ -396,82 +809,498 @@ item.appendChild(testButton);
 item.appendChild(content);
 item.appendChild(testStatus);
 item.appendChild(testContainer);
-
 topicList.appendChild(item);
-}
+});
 
 }catch(error){
 console.error(error);
 topicList.textContent="Mavzularni yuklashda xatolik: "+error.message;
 }
 }
+
+/* FAN ICHIDAGI MAVZU TESTLARI */
+
 async function loadTopicTests(topicId,status,container){
 try{
 const tests=await getRows("topic_tests","select=id,question,option_a,option_b,option_c,option_d,correct_option,explanation,sort_order&topic_id=eq."+encodeURIComponent(topicId)+"&is_active=eq.true&order=sort_order.asc");
-container.innerHTML="";
-if(!tests.length){status.textContent="Bu mavzuda testlar hali mavjud emas.";return;}
-status.textContent=tests.length+" ta test savoli mavjud.";
-let currentIndex=0,score=0,answered=0;
-const questionBox=document.createElement('div');
-const progress=document.createElement('p');progress.style.marginTop="12px";
-const question=document.createElement('h4');question.style.marginTop="15px";
-const options=document.createElement('div');
-const result=document.createElement('div');result.className="test-result";result.style.display="none";
-const nextButton=document.createElement('button');nextButton.className="test-button";nextButton.textContent="Keyingi savol";nextButton.style.display="none";
-questionBox.appendChild(progress);questionBox.appendChild(question);questionBox.appendChild(options);questionBox.appendChild(result);questionBox.appendChild(nextButton);container.appendChild(questionBox);
 
-function showQuestion(){
-const test=tests[currentIndex];progress.textContent="Test "+(currentIndex+1)+" / "+tests.length;question.textContent=test.question;
-options.innerHTML="";result.style.display="none";nextButton.style.display="none";
-const choices=[{key:"A",value:test.option_a},{key:"B",value:test.option_b},{key:"C",value:test.option_c},{key:"D",value:test.option_d}];
-choices.forEach(choice=>{
-const label=document.createElement('label');label.className="test-option";
-const radio=document.createElement('input');radio.type="radio";radio.name="topicTest_"+topicId;radio.value=choice.key;
-label.appendChild(radio);label.appendChild(document.createTextNode(choice.key+". "+choice.value));options.appendChild(label);
-});
-const submitButton=document.createElement('button');submitButton.className="test-button";submitButton.textContent="Javobni tekshirish";options.appendChild(submitButton);
-submitButton.addEventListener('click',()=>{
-const selected=options.querySelector('input[name="topicTest_'+topicId+'"]:checked');
-if(!selected){alert("Avval javobni tanlang!");return;}
-const correct=String(test.correct_option).toUpperCase();const isCorrect=selected.value.toUpperCase()===correct;answered++;
-if(isCorrect){score++;result.textContent="✅ To‘g‘ri javob! "+(test.explanation||"");}
-else{result.textContent="❌ Noto‘g‘ri. To‘g‘ri javob: "+correct+". "+(test.explanation||"");}
-result.style.display="block";options.querySelectorAll('input').forEach(input=>input.disabled=true);submitButton.disabled=true;
-nextButton.style.display="inline-block";if(currentIndex===tests.length-1)nextButton.textContent="Natijani ko‘rish";
-});
+container.innerHTML="";
+
+if(!tests.length){
+status.textContent="Bu mavzuda testlar hali mavjud emas.";
+return;
 }
 
-nextButton.addEventListener('click',()=>{
-if(currentIndex<tests.length-1){currentIndex++;showQuestion();return;}
-questionBox.innerHTML="";
-const heading=document.createElement('h3');heading.textContent="🎉 Test yakunlandi!";
-const scoreText=document.createElement('p');scoreText.style.marginTop="12px";scoreText.textContent="Natijangiz: "+score+" / "+answered;
-const percent=Math.round((score/answered)*100);
-const percentText=document.createElement('p');percentText.style.marginTop="8px";percentText.textContent="O‘zlashtirish: "+percent+"%";
-const restart=document.createElement('button');restart.className="test-button";restart.textContent="Qayta ishlash";
-restart.addEventListener('click',()=>{currentIndex=0;score=0;answered=0;questionBox.innerHTML="";questionBox.appendChild(progress);questionBox.appendChild(question);questionBox.appendChild(options);questionBox.appendChild(result);questionBox.appendChild(nextButton);showQuestion();});
-questionBox.appendChild(heading);questionBox.appendChild(scoreText);questionBox.appendChild(percentText);questionBox.appendChild(restart);
-});
-showQuestion();
-}catch(error){console.error(error);status.textContent="Testlarni yuklashda xatolik: "+error.message;}
+status.textContent=tests.length+" ta test savoli mavjud.";
+
+runQuiz(tests,container,"topicTest_"+topicId,null,false);
+
+}catch(error){
+console.error(error);
+status.textContent="Testlarni yuklashda xatolik: "+error.message;
+}
 }
 
 function closeSubject(){
-document.getElementById('subjectDetail').style.display='none';document.getElementById('subjectList').style.display='block';document.getElementById('subjectStatus').style.display='block';
+document.getElementById('subjectDetail').style.display='none';
+document.getElementById('subjectList').style.display='block';
+document.getElementById('subjectStatus').style.display='block';
 }
+
+/* TAYYORLANISH */
+
+function resetPrepareView(){
+document.getElementById('prepareSubjectList').style.display='block';
+document.getElementById('prepareStatus').style.display='block';
+document.getElementById('prepareDetail').style.display='none';
+}
+
+async function loadPrepareSubjects(){
+const status=document.getElementById('prepareStatus');
+const list=document.getElementById('prepareSubjectList');
+
+status.textContent="Fanlar yuklanmoqda...";
+list.innerHTML="";
+
+try{
+const prepareSubjects=await getRows("subjects","select=id,semester_id,name,description,is_active&semester_id=eq."+encodeURIComponent(chosenSemester.id)+"&is_active=eq.true&order=name.asc");
+
+if(!prepareSubjects.length){
+status.textContent="Bu semestrda faol fanlar mavjud emas.";
+return;
+}
+
+status.textContent=prepareSubjects.length+" ta fan mavjud.";
+
+prepareSubjects.forEach(subject=>{
+const card=document.createElement('div');
+card.className="subject-item";
+card.style.cursor="pointer";
+
+const title=document.createElement('h3');
+title.textContent="📘 "+subject.name;
+
+const description=document.createElement('p');
+description.textContent=subject.description||"Mavzularni o‘rganish uchun bosing.";
+
+card.appendChild(title);
+card.appendChild(description);
+card.addEventListener('click',()=>openPrepareSubject(subject));
+list.appendChild(card);
+});
+
+}catch(error){
+console.error(error);
+status.textContent="Fanlarni yuklab bo‘lmadi: "+error.message;
+}
+}
+
+async function openPrepareSubject(subject){
+document.getElementById('prepareSubjectList').style.display='none';
+document.getElementById('prepareStatus').style.display='none';
+document.getElementById('prepareDetail').style.display='block';
+
+document.getElementById('prepareSubjectName').textContent=subject.name;
+document.getElementById('prepareSubjectDescription').textContent=subject.description||"";
+
+const list=document.getElementById('prepareTopicList');
+list.innerHTML="Mavzular yuklanmoqda...";
+
+try{
+const topics=await getRows("topics","select=id,title,content,sort_order&subject_id=eq."+encodeURIComponent(subject.id)+"&is_active=eq.true&order=sort_order.asc");
+
+list.innerHTML="";
+
+if(!topics.length){
+list.textContent="Bu fan uchun mavzular hali kiritilmagan.";
+return;
+}
+
+topics.forEach((topic,index)=>{
+const card=document.createElement('div');
+card.className="subject-item";
+
+const title=document.createElement('h3');
+title.textContent=(index+1)+". "+topic.title;
+
+const content=document.createElement('div');
+content.className="topic-content";
+content.style.display="none";
+content.textContent=topic.content||"Konspekt hali kiritilmagan.";
+
+const button=document.createElement('button');
+button.className="action-button";
+button.textContent="📖 Darsni o‘qish";
+
+button.onclick=()=>{
+const opened=content.style.display==="block";
+content.style.display=opened?"none":"block";
+button.textContent=opened?"📖 Darsni o‘qish":"📕 Darsni yopish";
+};
+
+card.appendChild(title);
+card.appendChild(button);
+card.appendChild(content);
+list.appendChild(card);
+});
+
+}catch(error){
+console.error(error);
+list.textContent="Mavzularni yuklashda xatolik: "+error.message;
+}
+}
+
+function closePrepareSubject(){
+document.getElementById('prepareDetail').style.display='none';
+document.getElementById('prepareSubjectList').style.display='block';
+document.getElementById('prepareStatus').style.display='block';
+}
+
+/* IMTIHON */
+
+function resetExamView(){
+document.getElementById('examSubjectList').style.display='block';
+document.getElementById('examStatus').style.display='block';
+document.getElementById('examArea').style.display='none';
+}
+
+async function loadExamSubjects(){
+const status=document.getElementById('examStatus');
+const list=document.getElementById('examSubjectList');
+
+status.textContent="Fanlar yuklanmoqda...";
+list.innerHTML="";
+
+try{
+const examSubjects=await getRows("subjects","select=id,semester_id,name,description,is_active&semester_id=eq."+encodeURIComponent(chosenSemester.id)+"&is_active=eq.true&order=name.asc");
+
+if(!examSubjects.length){
+status.textContent="Bu semestrda imtihon fanlari mavjud emas.";
+return;
+}
+
+status.textContent=examSubjects.length+" ta fan topildi.";
+
+examSubjects.forEach(subject=>{
+const card=document.createElement('div');
+card.className="subject-item";
+
+const title=document.createElement('h3');
+title.textContent="📝 "+subject.name;
+
+const description=document.createElement('p');
+description.textContent="Ushbu fan bo‘yicha imtihon topshirish.";
+
+const button=document.createElement('button');
+button.className="action-button";
+button.textContent="Imtihonni boshlash";
+
+button.onclick=()=>startExam(subject);
+
+card.appendChild(title);
+card.appendChild(description);
+card.appendChild(button);
+list.appendChild(card);
+});
+
+}catch(error){
+console.error(error);
+status.textContent="Fanlarni yuklab bo‘lmadi: "+error.message;
+}
+}
+
+async function startExam(subject){
+document.getElementById('examSubjectList').style.display='none';
+document.getElementById('examStatus').style.display='none';
+document.getElementById('examArea').style.display='block';
+document.getElementById('examSubjectName').textContent=subject.name;
+
+const quiz=document.getElementById('examQuiz');
+quiz.innerHTML="Imtihon savollari yuklanmoqda...";
+
+try{
+const topics=await getRows("topics","select=id&subject_id=eq."+encodeURIComponent(subject.id)+"&is_active=eq.true&order=sort_order.asc");
+
+if(!topics.length){
+quiz.textContent="Bu fan uchun faol mavzular mavjud emas.";
+return;
+}
+
+let allTests=[];
+
+for(const topic of topics){
+const tests=await getRows("topic_tests","select=id,topic_id,question,option_a,option_b,option_c,option_d,correct_option,explanation,sort_order&topic_id=eq."+encodeURIComponent(topic.id)+"&is_active=eq.true&order=sort_order.asc");
+allTests=allTests.concat(tests);
+}
+
+if(!allTests.length){
+quiz.textContent="Bu fan uchun faol test savollari mavjud emas.";
+return;
+}
+
+runQuiz(allTests,quiz,"exam_"+subject.id,subject,true);
+
+}catch(error){
+console.error(error);
+quiz.textContent="Imtihonni yuklashda xatolik: "+error.message;
+}
+}
+
+function closeExam(){
+document.getElementById('examArea').style.display='none';
+document.getElementById('examSubjectList').style.display='block';
+document.getElementById('examStatus').style.display='block';
+}
+
+/* UMUMIY TEST ISHLASH TIZIMI */
+
+function runQuiz(tests,container,radioName,subject,saveResult){
+let currentIndex=0;
+let score=0;
+let answered=0;
+let finished=false;
+
+container.innerHTML="";
+
+const progress=document.createElement('p');
+const question=document.createElement('h3');
+question.style.marginTop="15px";
+
+const options=document.createElement('div');
+const feedback=document.createElement('div');
+feedback.className="test-result";
+feedback.style.display="none";
+
+const nextButton=document.createElement('button');
+nextButton.className="test-button";
+nextButton.textContent="Keyingi savol";
+nextButton.style.display="none";
+
+container.appendChild(progress);
+container.appendChild(question);
+container.appendChild(options);
+container.appendChild(feedback);
+container.appendChild(nextButton);
+
+function showQuestion(){
+const test=tests[currentIndex];
+
+progress.textContent="Savol "+(currentIndex+1)+" / "+tests.length;
+question.textContent=test.question;
+
+options.innerHTML="";
+feedback.style.display="none";
+nextButton.style.display="none";
+
+const choices=[
+{key:"A",value:test.option_a},
+{key:"B",value:test.option_b},
+{key:"C",value:test.option_c},
+{key:"D",value:test.option_d}
+];
+
+choices.forEach(choice=>{
+const label=document.createElement('label');
+label.className="test-option";
+
+const radio=document.createElement('input');
+radio.type="radio";
+radio.name=radioName;
+radio.value=choice.key;
+
+label.appendChild(radio);
+label.appendChild(document.createTextNode(choice.key+". "+(choice.value||"")));
+options.appendChild(label);
+});
+
+const submitButton=document.createElement('button');
+submitButton.className="test-button";
+submitButton.textContent="Javobni tekshirish";
+options.appendChild(submitButton);
+
+submitButton.addEventListener('click',()=>{
+const selected=options.querySelector('input[name="'+radioName+'"]:checked');
+
+if(!selected){
+alert("Avval javobni tanlang!");
+return;
+}
+
+const correct=String(test.correct_option||"").trim().toUpperCase();
+const isCorrect=selected.value.toUpperCase()===correct;
+
+answered++;
+if(isCorrect)score++;
+
+if(isCorrect){
+feedback.textContent="✅ To‘g‘ri javob! "+(test.explanation||"");
+}else{
+feedback.textContent="❌ Noto‘g‘ri javob. To‘g‘ri javob: "+correct+". "+(test.explanation||"");
+}
+
+feedback.style.display="block";
+options.querySelectorAll('input').forEach(input=>input.disabled=true);
+submitButton.disabled=true;
+nextButton.style.display="inline-block";
+
+if(currentIndex===tests.length-1){
+nextButton.textContent="Natijani ko‘rish";
+}
+});
+}
+
+nextButton.addEventListener('click',async()=>{
+if(currentIndex<tests.length-1){
+currentIndex++;
+showQuestion();
+return;
+}
+
+if(finished)return;
+finished=true;
+
+const percent=answered?Math.round(score/answered*100):0;
+
+container.innerHTML="";
+
+const heading=document.createElement('h3');
+heading.textContent="🎉 Imtihon yakunlandi!";
+
+const scoreText=document.createElement('p');
+scoreText.style.marginTop="15px";
+scoreText.textContent="To‘g‘ri javoblar: "+score+" / "+answered;
+
+const percentText=document.createElement('p');
+percentText.className="result-percent";
+percentText.style.marginTop="10px";
+percentText.textContent="Natija: "+percent+"%";
+
+container.appendChild(heading);
+container.appendChild(scoreText);
+container.appendChild(percentText);
+
+if(saveResult){
+const saveStatus=document.createElement('p');
+saveStatus.style.marginTop="15px";
+saveStatus.textContent="Natija saqlanmoqda...";
+container.appendChild(saveStatus);
+
+try{
+await saveExamResult(subject,tests.length,score,percent);
+saveStatus.textContent="✅ Natijangiz muvaffaqiyatli saqlandi!";
+}catch(error){
+console.error(error);
+saveStatus.textContent="⚠️ Natijani saqlashda xatolik: "+error.message;
+}
+}
+
+const restart=document.createElement('button');
+restart.className="test-button";
+restart.textContent="Qayta ishlash";
+restart.addEventListener('click',()=>{
+runQuiz(tests,container,radioName,subject,saveResult);
+});
+container.appendChild(restart);
+});
+
+showQuestion();
+}
+
+/* IMTIHON NATIJASINI SAQLASH */
+
+async function saveExamResult(subject,total,correct,percent){
+if(!currentUser)throw new Error("Foydalanuvchi aniqlanmadi.");
+
+const {error}=await sb
+.from('exam_results')
+.insert({
+student_id:currentUser.id,
+subject_id:subject.id,
+subject_name:subject.name,
+total_questions:total,
+correct_answers:correct,
+percentage:percent
+});
+
+if(error)throw error;
+}
+
+/* NATIJALARIM */
+
+async function loadResults(){
+const status=document.getElementById('resultsStatus');
+const list=document.getElementById('resultsList');
+
+status.textContent="Natijalar yuklanmoqda...";
+list.innerHTML="";
+
+try{
+const results=await getRows(
+"exam_results",
+"select=id,subject_name,total_questions,correct_answers,percentage,created_at&student_id=eq."+encodeURIComponent(currentUser.id)+"&order=created_at.desc"
+);
+
+if(!results.length){
+status.textContent="Hozircha imtihon natijalari mavjud emas.";
+return;
+}
+
+status.textContent=results.length+" ta imtihon natijasi topildi.";
+
+results.forEach(result=>{
+const card=document.createElement('div');
+card.className="result-card";
+
+const title=document.createElement('h3');
+title.textContent="📘 "+result.subject_name;
+
+const score=document.createElement('p');
+score.textContent="To‘g‘ri javoblar: "+result.correct_answers+" / "+result.total_questions;
+
+const percent=document.createElement('p');
+percent.className="result-percent";
+percent.textContent=Number(result.percentage).toFixed(0)+"%";
+
+const date=document.createElement('p');
+date.style.color="#718096";
+date.style.fontSize="13px";
+date.textContent="Sana: "+new Date(result.created_at).toLocaleString('uz-UZ');
+
+card.appendChild(title);
+card.appendChild(score);
+card.appendChild(percent);
+card.appendChild(date);
+list.appendChild(card);
+});
+
+}catch(error){
+console.error(error);
+status.textContent="Natijalarni yuklab bo‘lmadi: "+error.message;
+}
+}
+
+/* ORQAGA QAYTISH */
 
 function backToUniversities(){show('universityScreen');}
 function backToFaculties(){show('facultyScreen');}
 function backToDirections(){show('directionScreen');}
 function backToCourses(){show('courseScreen');}
 
+/* CHIQISH */
+
 function logout(){
-firstName="";lastName="";universities=[];faculties=[];directions=[];courses=[];semesters=[];subjects=[];
-chosenUniversity=null;chosenFaculty=null;chosenDirection=null;chosenCourse=null;chosenSemester=null;
-document.getElementById('firstName').value="";document.getElementById('lastName').value="";
-document.getElementById('universitySearch').value="";document.getElementById('facultySearch').value="";document.getElementById('directionSearch').value="";
-document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));show('home');
+/*
+Bu tugma faqat bosh sahifaga qaytaradi.
+Supabase anonim sessiyasi o‘chirilmaydi.
+Shuning uchun shu brauzerda keyingi kirishda profil avtomatik ochiladi.
+*/
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+show('home');
 }
+
+/* SAYT ISHGA TUSHISHI */
+
+window.addEventListener('load',initializeApp);
 </script>
 </body>
 </html>
