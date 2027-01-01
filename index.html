@@ -260,6 +260,15 @@ stroke-linecap="round" stroke-linejoin="round">
 <h2>📚 Fanlar</h2>
 <div id="subjectStatus" class="status">Fanlar yuklanmoqda...</div>
 <div id="subjectList"></div>
+  <div id="subjectDetail" style="display:none;margin-top:20px">
+<button class="back" onclick="closeSubject()">← Fanlarga qaytish</button>
+<h2 id="detailSubjectName"></h2>
+<p id="detailSubjectDescription" style="margin-top:12px;color:#718096"></p>
+<h3 style="margin-top:25px">📖 Fan mavzulari</h3>
+<div id="topicList" class="subject-item">
+Mavzular hozircha kiritilmagan.
+</div>
+</div>
 </div>
 
 <div id="prepare" class="section">
@@ -737,6 +746,8 @@ description.textContent = subject.description || "Fan bo‘yicha ma'lumot hozirc
 card.appendChild(title);
 card.appendChild(description);
 list.appendChild(card);
+  card.style.cursor = "pointer";
+card.addEventListener('click', () => openSubject(subject));
 });
 
 }catch(error){
@@ -744,7 +755,25 @@ console.error(error);
 status.textContent = "Fanlarni yuklab bo‘lmadi: "+error.message;
 }
 }
+// FAN ICHKI SAHIFASI
+function openSubject(subject){
+document.getElementById('subjectList').style.display = 'none';
+document.getElementById('subjectStatus').style.display = 'none';
+document.getElementById('subjectDetail').style.display = 'block';
 
+document.getElementById('detailSubjectName').textContent = subject.name;
+document.getElementById('detailSubjectDescription').textContent =
+subject.description || "Bu fan bo‘yicha ma’lumot hozircha kiritilmagan.";
+
+document.getElementById('topicList').textContent =
+"Mavzular hozircha kiritilmagan.";
+}
+
+function closeSubject(){
+document.getElementById('subjectDetail').style.display = 'none';
+document.getElementById('subjectList').style.display = 'block';
+document.getElementById('subjectStatus').style.display = 'block';
+}
 // ORQAGA QAYTISH
 function backToUniversities(){
 show('universityScreen');
