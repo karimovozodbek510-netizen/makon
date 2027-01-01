@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -260,7 +259,8 @@ stroke-linecap="round" stroke-linejoin="round">
 <h2>📚 Fanlar</h2>
 <div id="subjectStatus" class="status">Fanlar yuklanmoqda...</div>
 <div id="subjectList"></div>
-  <div id="subjectDetail" style="display:none;margin-top:20px">
+
+<div id="subjectDetail" style="display:none;margin-top:20px">
 <button class="back" onclick="closeSubject()">← Fanlarga qaytish</button>
 <h2 id="detailSubjectName"></h2>
 <p id="detailSubjectDescription" style="margin-top:12px;color:#718096"></p>
@@ -342,7 +342,12 @@ s.classList.remove('active');
 });
 document.getElementById(id).classList.add('active');
 
-if(id === 'subjects') loadSubjects();
+if(id === 'subjects'){
+document.getElementById('subjectList').style.display = 'block';
+document.getElementById('subjectStatus').style.display = 'block';
+document.getElementById('subjectDetail').style.display = 'none';
+loadSubjects();
+}
 }
 
 function back(){
@@ -736,6 +741,7 @@ status.textContent = subjects.length+" ta fan topildi.";
 subjects.forEach(subject=>{
 const card = document.createElement('div');
 card.className = "subject-item";
+card.style.cursor = "pointer";
 
 const title = document.createElement('h3');
 title.textContent = "📘 "+subject.name;
@@ -746,8 +752,10 @@ description.textContent = subject.description || "Fan bo‘yicha ma'lumot hozirc
 card.appendChild(title);
 card.appendChild(description);
 list.appendChild(card);
-  card.style.cursor = "pointer";
-card.addEventListener('click', () => openSubject(subject));
+
+card.addEventListener('click',()=>{
+openSubject(subject);
+});
 });
 
 }catch(error){
@@ -755,25 +763,31 @@ console.error(error);
 status.textContent = "Fanlarni yuklab bo‘lmadi: "+error.message;
 }
 }
+
 // FAN ICHKI SAHIFASI
 async function openSubject(subject){
+
 document.getElementById('subjectList').style.display = 'none';
 document.getElementById('subjectStatus').style.display = 'none';
 document.getElementById('subjectDetail').style.display = 'block';
 
 document.getElementById('detailSubjectName').textContent = subject.name;
+
 document.getElementById('detailSubjectDescription').textContent =
 subject.description || "Bu fan bo‘yicha ma’lumot hozircha kiritilmagan.";
 
 await loadTopics(subject.id);
 }
 
+// FAN MAVZULARINI YUKLASH
 async function loadTopics(subjectId){
+
 const topicList = document.getElementById('topicList');
 
 topicList.innerHTML = "Mavzular yuklanmoqda...";
 
 try{
+
 const topics = await getRows(
 "topics",
 "select=id,title,content,sort_order&subject_id=eq."+
@@ -789,6 +803,7 @@ return;
 }
 
 topics.forEach((topic,index)=>{
+
 const item = document.createElement('div');
 item.className = "subject-item";
 
@@ -802,31 +817,29 @@ content.textContent = topic.content || "Dars materiali hali kiritilmagan.";
 
 item.appendChild(title);
 item.appendChild(content);
+
 topicList.appendChild(item);
+
 });
 
 }catch(error){
+
 console.error(error);
+
 topicList.textContent = "Mavzularni yuklashda xatolik: "+error.message;
+
 }
 }
-document.getElementById('subjectList').style.display = 'none';
-document.getElementById('subjectStatus').style.display = 'none';
-document.getElementById('subjectDetail').style.display = 'block';
 
-document.getElementById('detailSubjectName').textContent = subject.name;
-document.getElementById('detailSubjectDescription').textContent =
-subject.description || "Bu fan bo‘yicha ma’lumot hozircha kiritilmagan.";
-
-document.getElementById('topicList').textContent =
-"Mavzular hozircha kiritilmagan.";
-}
-
+// FANLAR RO'YXATIGA QAYTISH
 function closeSubject(){
+
 document.getElementById('subjectDetail').style.display = 'none';
 document.getElementById('subjectList').style.display = 'block';
 document.getElementById('subjectStatus').style.display = 'block';
+
 }
+
 // ORQAGA QAYTISH
 function backToUniversities(){
 show('universityScreen');
@@ -846,6 +859,7 @@ show('courseScreen');
 
 // CHIQISH
 function logout(){
+
 firstName = "";
 lastName = "";
 
@@ -873,6 +887,7 @@ s.classList.remove('active');
 });
 
 show('home');
+
 }
 </script>
 
