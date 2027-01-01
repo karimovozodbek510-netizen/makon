@@ -756,7 +756,60 @@ status.textContent = "Fanlarni yuklab bo‘lmadi: "+error.message;
 }
 }
 // FAN ICHKI SAHIFASI
-function openSubject(subject){
+async function openSubject(subject){
+document.getElementById('subjectList').style.display = 'none';
+document.getElementById('subjectStatus').style.display = 'none';
+document.getElementById('subjectDetail').style.display = 'block';
+
+document.getElementById('detailSubjectName').textContent = subject.name;
+document.getElementById('detailSubjectDescription').textContent =
+subject.description || "Bu fan bo‘yicha ma’lumot hozircha kiritilmagan.";
+
+await loadTopics(subject.id);
+}
+
+async function loadTopics(subjectId){
+const topicList = document.getElementById('topicList');
+
+topicList.innerHTML = "Mavzular yuklanmoqda...";
+
+try{
+const topics = await getRows(
+"topics",
+"select=id,title,content,sort_order&subject_id=eq."+
+encodeURIComponent(subjectId)+
+"&is_active=eq.true&order=sort_order.asc"
+);
+
+topicList.innerHTML = "";
+
+if(topics.length === 0){
+topicList.textContent = "Bu fan uchun mavzular hali kiritilmagan.";
+return;
+}
+
+topics.forEach((topic,index)=>{
+const item = document.createElement('div');
+item.className = "subject-item";
+
+const title = document.createElement('h3');
+title.textContent = (index+1)+". "+topic.title;
+
+const content = document.createElement('p');
+content.style.marginTop = "10px";
+content.style.whiteSpace = "pre-wrap";
+content.textContent = topic.content || "Dars materiali hali kiritilmagan.";
+
+item.appendChild(title);
+item.appendChild(content);
+topicList.appendChild(item);
+});
+
+}catch(error){
+console.error(error);
+topicList.textContent = "Mavzularni yuklashda xatolik: "+error.message;
+}
+}
 document.getElementById('subjectList').style.display = 'none';
 document.getElementById('subjectStatus').style.display = 'none';
 document.getElementById('subjectDetail').style.display = 'block';
