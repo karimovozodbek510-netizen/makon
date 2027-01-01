@@ -322,26 +322,89 @@ await loadTopics(subject.id);
 }
 
 async function loadTopics(subjectId){
-const topicList=document.getElementById('topicList');topicList.innerHTML="Mavzular yuklanmoqda...";
+const topicList=document.getElementById('topicList');
+topicList.innerHTML="Mavzular yuklanmoqda...";
+
 try{
-const topics=await getRows("topics","select=id,title,content,sort_order&subject_id=eq."+encodeURIComponent(subjectId)+"&is_active=eq.true&order=sort_order.asc");
+const topics=await getRows(
+"topics",
+"select=id,title,content,sort_order&subject_id=eq."+encodeURIComponent(subjectId)+"&is_active=eq.true&order=sort_order.asc"
+);
+
 topicList.innerHTML="";
-if(!topics.length){topicList.textContent="Bu fan uchun mavzular hali kiritilmagan.";return;}
-for(let index=0;index<topics.length;index++){
-const topic=topics[index];const item=document.createElement('div');item.className="subject-item";
-const title=document.createElement('h3');title.textContent=(index+1)+". "+topic.title;
-const content=document.createElement('p');content.className="topic-content";content.textContent=topic.content||"Dars materiali hali kiritilmagan.";
-const testArea=document.createElement('div');testArea.className="topic-test";
-const testTitle=document.createElement('h3');testTitle.textContent="📝 Mavzu testi";
-const testStatus=document.createElement('p');testStatus.style.marginTop="10px";testStatus.textContent="Testlar yuklanmoqda...";
-const testContainer=document.createElement('div');
-testArea.appendChild(testTitle);testArea.appendChild(testStatus);testArea.appendChild(testContainer);
-item.appendChild(title);item.appendChild(content);item.appendChild(testArea);topicList.appendChild(item);
-await loadTopicTests(topic.id,testStatus,testContainer);
-}
-}catch(error){console.error(error);topicList.textContent="Mavzularni yuklashda xatolik: "+error.message;}
+
+if(!topics.length){
+topicList.textContent="Bu fan uchun mavzular hali kiritilmagan.";
+return;
 }
 
+for(let index=0;index<topics.length;index++){
+
+const topic=topics[index];
+
+const item=document.createElement('div');
+item.className="subject-item";
+
+const title=document.createElement('h3');
+title.textContent=(index+1)+". "+topic.title;
+
+const content=document.createElement('div');
+content.className="topic-content";
+content.style.display="none";
+content.style.whiteSpace="pre-line";
+content.style.marginTop="12px";
+content.textContent=topic.content||"Konspekt hali kiritilmagan.";
+
+const notesButton=document.createElement('button');
+notesButton.textContent="📚 Konspektni ochish";
+
+notesButton.onclick=()=>{
+const opened=content.style.display==="block";
+content.style.display=opened?"none":"block";
+notesButton.textContent=opened?"📚 Konspektni ochish":"📕 Konspektni yopish";
+};
+
+const testButton=document.createElement('button');
+testButton.textContent="📝 Test ishlash";
+testButton.style.marginLeft="10px";
+
+const testStatus=document.createElement('p');
+testStatus.style.marginTop="10px";
+
+const testContainer=document.createElement('div');
+
+testButton.onclick=async()=>{
+if(testContainer.style.display==="block"){
+testContainer.style.display="none";
+testButton.textContent="📝 Test ishlash";
+return;
+}
+
+testContainer.style.display="block";
+testButton.textContent="✖ Testni yopish";
+
+if(!testContainer.dataset.loaded){
+testStatus.textContent="Testlar yuklanmoqda...";
+await loadTopicTests(topic.id,testStatus,testContainer);
+testContainer.dataset.loaded="true";
+}
+};
+
+item.appendChild(title);
+item.appendChild(notesButton);
+item.appendChild(testButton);
+item.appendChild(content);
+item.appendChild(testStatus);
+item.appendChild(testContainer);
+
+topicList.appendChild(item);
+}
+
+}catch(error){
+console.error(error);
+topicList.textContent="Mavzularni yuklashda xatolik: "+error.message;
+}
+}
 async function loadTopicTests(topicId,status,container){
 try{
 const tests=await getRows("topic_tests","select=id,question,option_a,option_b,option_c,option_d,correct_option,explanation,sort_order&topic_id=eq."+encodeURIComponent(topicId)+"&is_active=eq.true&order=sort_order.asc");
