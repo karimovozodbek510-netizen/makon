@@ -1008,51 +1008,109 @@ status.textContent="Fanlarni yuklab bo‘lmadi: "+error.message;
 }
 }
 
+
 async function startExam(subject){
-document.getElementById('examSubjectList').style.display='none';
-document.getElementById('examStatus').style.display='none';
-document.getElementById('examArea').style.display='block';
-document.getElementById('examSubjectName').textContent=subject.name;
+  document.getElementById('examSubjectList').style.display='none';
+  document.getElementById('examStatus').style.display='none';
+  document.getElementById('examArea').style.display='block';
+  document.getElementById('examSubjectName').textContent=subject.name;
 
-const quiz=document.getElementById('examQuiz');
-quiz.innerHTML="Imtihon savollari yuklanmoqda...";
+  const quiz=document.getElementById('examQuiz');
+  quiz.innerHTML="Imtihon savollari yuklanmoqda...";
 
-try{
-const topics=await getRows("topics","select=id&subject_id=eq."+encodeURIComponent(subject.id)+"&is_active=eq.true&order=sort_order.asc");
+  try{
+    if(!currentUser){
+      throw new Error("Talaba aniqlanmadi. Qayta kiring.");
+    }
 
-if(!topics.length){
-quiz.textContent="Bu fan uchun faol mavzular mavjud emas.";
-return;
+    const {data:existing,error:existingError}=await sb
+      .from('exam_attempts')
+      .select('*')
+      .eq('student_id',currentUser.id)
+      .eq('subject_id',subject.id)
+      .eq('status','in_progress')
+      .order('started_at',{ascending:false})
+      .limit(1)
+      .maybeSingle();
+
+    if(existingError) throw existingError;
+
+    if(existing){
+      const elapsed=Math.floor(
+        (Date.now()-new Date(existing.started_at).getTime())/1000
+      );
+
+      if(elapsed>=existing.allotted_seconds){
+        await finishExam(existing,true);
+        quiz.textContent="Imtihon vaqti tugagan. Natijangiz saqlandi.";
+        return;
+      }
+
+      runExamQuiz(existing.questions,quiz,subject,existing);
+      return;
+    }
+
+    const topics=await getRows(
+      "topics",
+      "select=id&subject_id=eq."+encodeURIComponent(subject.id)+
+      "&is_active=eq.true&order=sort_order.asc"
+    );
+
+    if(!topics.length){
+      quiz.textContent="Bu fan uchun faol mavzular mavjud emas.";
+      return;
+    }
+
+    let allTests=[];
+
+    for(const topic of topics){
+      const tests=await getRows(
+        "topic_tests",
+        "select=id,topic_id,question,option_a,option_b,option_c,option_d,correct_option,explanation,sort_order&topic_id=eq."+
+        encodeURIComponent(topic.id)+
+        "&is_active=eq.true&order=sort_order.asc"
+      );
+      allTests=allTests.concat(tests);
+    }
+
+    if(allTests.length<30){
+      quiz.textContent="Imtihon uchun kamida 30 ta test kerak. Hozir "+allTests.length+" ta test mavjud.";
+      return;
+    }
+
+    const selectedTests=[...allTests]
+      .sort(()=>Math.random()-0.5)
+      .slice(0,30);
+
+    const {data:attempt,error}=await sb
+      .from('exam_attempts')
+      .insert({
+        student_id:currentUser.id,
+        subject_id:subject.id,
+        subject_name:subject.name,
+        total_questions:30,
+        questions:selectedTests,
+        answers:{},
+        answered_count:0,
+        correct_answers:0,
+        incorrect_answers:0,
+        unanswered_count:30,
+        allotted_seconds:2700,
+        status:'in_progress'
+      })
+      .select()
+      .single();
+
+    if(error) throw error;
+
+    runExamQuiz(selectedTests,quiz,subject,attempt);
+
+  }catch(error){
+    console.error(error);
+    quiz.textContent="Imtihonni yuklashda xatolik: "+error.message;
+  }
 }
 
-let allTests=[];
-
-for(const topic of topics){
-const tests=await getRows("topic_tests","select=id,topic_id,question,option_a,option_b,option_c,option_d,correct_option,explanation,sort_order&topic_id=eq."+encodeURIComponent(topic.id)+"&is_active=eq.true&order=sort_order.asc");
-allTests=allTests.concat(tests);
-}
-
-if(!allTests.length){
-quiz.textContent="Bu fan uchun faol test savollari mavjud emas.";
-return;
-}
-
-if(allTests.length<30){
-quiz.textContent="Imtihon uchun kamida 30 ta test kerak. Hozir "+allTests.length+" ta test mavjud.";
-return;
-}
-
-/* TASODIFIY 30 TA SAVOL */
-const shuffled=[...allTests].sort(()=>Math.random()-0.5);
-const selectedTests=shuffled.slice(0,30);
-
-runQuiz(selectedTests,quiz,"exam_"+subject.id,subject,true);
-
-}catch(error){
-console.error(error);
-quiz.textContent="Imtihonni yuklashda xatolik: "+error.message;
-}
-}
 
 function closeExam(){
 document.getElementById('examArea').style.display='none';
