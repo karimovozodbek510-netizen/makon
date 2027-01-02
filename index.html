@@ -464,14 +464,13 @@ semester_id:chosenSemester.id
 
 const {data,error}=await sb
 .from('student_profiles')
-.insert(profileData)
+.upsert(profileData,{onConflict:'user_id'})
 .select()
 .single();
 
 if(error)throw error;
 studentProfile=data;
 }
-
 /* UNIVERSITETLAR */
 
 async function loadUniversities(){
