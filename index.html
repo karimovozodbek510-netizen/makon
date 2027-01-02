@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MAKON — Ta'lim platformasi</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -34,7 +33,17 @@ main{max-width:1100px;margin:auto;padding:30px 20px}
 .card h3{margin-bottom:10px}
 .card p{color:#718096;line-height:1.5;font-size:14px}
 .section{display:none}
-.section.active{display:block}
+.section.active{
+ display:block;
+ position:fixed;
+ inset:0;
+ z-index:1000;
+ overflow-y:auto;
+ background:#f3f6fc;
+ padding:28px max(20px, calc((100vw - 1100px)/2));
+}
+.section.active h2{margin-bottom:12px}
+.section.active .back{margin-bottom:22px}
 .back{background:#dceafa;color:#174d82;padding:11px 20px;border-radius:10px;margin-bottom:22px;font-weight:bold}
 .subject{padding:18px;background:white;border-radius:12px;margin:12px 0;border:1px solid #e5ebf4}
 footer{text-align:center;color:#8492a6;padding:25px;font-size:13px}
@@ -155,7 +164,6 @@ footer{text-align:center;color:#8492a6;padding:25px;font-size:13px}
 
 <section id="dashboard" class="screen">
 <header><div class="logo">MAK<span>ON</span></div><button onclick="logout()">Chiqish</button></header>
-
 <main>
 <div class="welcome">
 <h1 id="greeting">Xush kelibsiz!</h1>
@@ -166,29 +174,13 @@ footer{text-align:center;color:#8492a6;padding:25px;font-size:13px}
 <div id="selectedCourse" class="selected-info"></div>
 <div id="selectedSemester" class="selected-info"></div>
 </div>
-
 <h2>Asosiy bo‘limlar</h2>
 <div class="grid">
-<div class="card" onclick="openSection('subjects')">
-<div class="emoji">📚</div><h3>Fanlar</h3>
-<p>Tanlangan semestr fanlarini ko‘ring.</p>
-</div>
-<div class="card" onclick="openSection('prepare')">
-<div class="emoji">📖</div><h3>Tayyorlanish</h3>
-<p>Mavzularni o‘rganing va konspektlarni o‘qing.</p>
-</div>
-<div class="card" onclick="openSection('exam')">
-<div class="emoji">📝</div><h3>Imtihon topshirish</h3>
-<p>Testlar orqali bilimingizni sinang.</p>
-</div>
-<div class="card" onclick="openSection('results')">
-<div class="emoji">📊</div><h3>Natijalarim</h3>
-<p>Imtihon natijalaringizni kuzating.</p>
-</div>
-<div class="card" onclick="openSection('profile')">
-<div class="emoji">👤</div><h3>Profilim</h3>
-<p>Shaxsiy ma'lumotlaringizni ko‘ring.</p>
-</div>
+<div class="card" onclick="openSection('subjects')"><div class="emoji">📚</div><h3>Fanlar</h3><p>Tanlangan semestr fanlarini ko‘ring.</p></div>
+<div class="card" onclick="openSection('prepare')"><div class="emoji">📖</div><h3>Tayyorlanish</h3><p>Mavzularni o‘rganing va konspektlarni o‘qing.</p></div>
+<div class="card" onclick="openSection('exam')"><div class="emoji">📝</div><h3>Imtihon topshirish</h3><p>Testlar orqali bilimingizni sinang.</p></div>
+<div class="card" onclick="openSection('results')"><div class="emoji">📊</div><h3>Natijalarim</h3><p>Imtihon natijalaringizni kuzating.</p></div>
+<div class="card" onclick="openSection('profile')"><div class="emoji">👤</div><h3>Profilim</h3><p>Shaxsiy ma'lumotlaringizni ko‘ring.</p></div>
 </div>
 
 <div id="subjects" class="section">
@@ -249,11 +241,9 @@ footer{text-align:center;color:#8492a6;padding:25px;font-size:13px}
 <p id="profileCourse" style="margin-top:10px"></p>
 <p id="profileSemester" style="margin-top:10px"></p>
 </div>
-
 </main>
 <footer>© 2027 MAKON — Ta'lim platformasi</footer>
 </section>
-
 <script>
 const SUPABASE_URL = "https://gkymkgiffmwwqfbyqmqn.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Nhobv67ejkbJgv3AZTiChg_IzpjOlzJ";
@@ -283,6 +273,7 @@ document.getElementById(id).textContent=message;
 }
 
 function openSection(id){
+history.pushState({makonSection:id},'','#'+id);
 document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
 document.getElementById(id).classList.add('active');
 
@@ -307,8 +298,20 @@ updateDashboard();
 }
 
 function back(){
+if(history.state && history.state.makonSection){
+history.back();
+}else{
 document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
 }
+}
+
+window.addEventListener('popstate',()=>{
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+if(history.state && history.state.makonSection){
+const page=document.getElementById(history.state.makonSection);
+if(page)page.classList.add('active');
+}
+});
 
 async function getRows(table,query){
 const {data:{session}}=await sb.auth.getSession();
@@ -346,7 +349,6 @@ button.appendChild(description);
 button.addEventListener('click',()=>onSelect(item));
 list.appendChild(button);
 });
-}
 
 /* AUTENTIFIKATSIYA VA AVTOMATIK KIRISH */
 
@@ -679,8 +681,7 @@ document.getElementById('profileDirection').textContent="Yo‘nalish: "+(chosenD
 document.getElementById('profileCourse').textContent="Kurs: "+(chosenCourse?.course_number||"");
 document.getElementById('profileSemester').textContent="Semestr: "+semesterNumber;
 }
-
-/* FANLAR */
+  /* FANLAR */
 
 function resetSubjectView(){
 document.getElementById('subjectList').style.display='block';
@@ -822,7 +823,7 @@ topicList.textContent="Mavzularni yuklashda xatolik: "+error.message;
 
 async function loadTopicTests(topicId,status,container){
 try{
-const tests=await getRows("topic_tests","select=id,question,option_a,option_b,option_c,option_d,correct_option,explanation,sort_order&topic_id=eq."+encodeURIComponent(topicId)+"&is_active=eq.true&order=sort_order.asc");
+const tests=await getRows("topic_tests","select=id,topic_id,question,option_a,option_b,option_c,option_d,correct_option,explanation,sort_order&topic_id=eq."+encodeURIComponent(topicId)+"&is_active=eq.true&order=sort_order.asc");
 
 container.innerHTML="";
 
@@ -955,8 +956,7 @@ document.getElementById('prepareDetail').style.display='none';
 document.getElementById('prepareSubjectList').style.display='block';
 document.getElementById('prepareStatus').style.display='block';
 }
-
-/* IMTIHON */
+  /* IMTIHON */
 
 function resetExamView(){
 document.getElementById('examSubjectList').style.display='block';
@@ -994,7 +994,6 @@ description.textContent="Ushbu fan bo‘yicha imtihon topshirish.";
 const button=document.createElement('button');
 button.className="action-button";
 button.textContent="Imtihonni boshlash";
-
 button.onclick=()=>startExam(subject);
 
 card.appendChild(title);
@@ -1038,7 +1037,16 @@ quiz.textContent="Bu fan uchun faol test savollari mavjud emas.";
 return;
 }
 
-runQuiz(allTests,quiz,"exam_"+subject.id,subject,true);
+if(allTests.length<30){
+quiz.textContent="Imtihon uchun kamida 30 ta test kerak. Hozir "+allTests.length+" ta test mavjud.";
+return;
+}
+
+/* TASODIFIY 30 TA SAVOL */
+const shuffled=[...allTests].sort(()=>Math.random()-0.5);
+const selectedTests=shuffled.slice(0,30);
+
+runQuiz(selectedTests,quiz,"exam_"+subject.id,subject,true);
 
 }catch(error){
 console.error(error);
@@ -1196,10 +1204,16 @@ saveStatus.textContent="⚠️ Natijani saqlashda xatolik: "+error.message;
 
 const restart=document.createElement('button');
 restart.className="test-button";
-restart.textContent="Qayta ishlash";
+restart.textContent="Yangi 30 ta savol bilan qayta ishlash";
+
 restart.addEventListener('click',()=>{
+if(saveResult && subject){
+startExam(subject);
+}else{
 runQuiz(tests,container,radioName,subject,saveResult);
+}
 });
+
 container.appendChild(restart);
 });
 
@@ -1289,11 +1303,6 @@ function backToCourses(){show('courseScreen');}
 /* CHIQISH */
 
 function logout(){
-/*
-Bu tugma faqat bosh sahifaga qaytaradi.
-Supabase anonim sessiyasi o‘chirilmaydi.
-Shuning uchun shu brauzerda keyingi kirishda profil avtomatik ochiladi.
-*/
 document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
 show('home');
 }
