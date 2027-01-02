@@ -662,24 +662,30 @@ alert("Profilni saqlashda xatolik: "+error.message);
 /* DASHBOARD VA PROFIL */
 
 function updateDashboard(){
-document.getElementById('greeting').textContent="Xush kelibsiz, "+firstName+"!";
 
-document.getElementById('selectedUniversity').textContent="🎓 "+(chosenUniversity?.name||"");
-document.getElementById('selectedFaculty').textContent="🏛 "+(chosenFaculty?.name||"");
-document.getElementById('selectedDirection').textContent="📘 "+(chosenDirection?.name||"");
-document.getElementById('selectedCourse').textContent="📚 "+(chosenCourse?.course_number||"")+"-kurs";
+  document.getElementById('greeting').textContent=
+    "Xush kelibsiz, "+firstName+"!";
 
-const semesterNumber=chosenCourse&&chosenSemester?
-((chosenCourse.course_number-1)*2+chosenSemester.semester_number):"";
+  document.getElementById('profileName').textContent=
+    "Ism-familiya: "+firstName+" "+lastName;
 
-document.getElementById('selectedSemester').textContent="📖 "+semesterNumber+"-semestr";
+  document.getElementById('profileUniversity').textContent=
+    "🎓 Universitet: "+(chosenUniversity?.name||"Ma'lumot yo‘q");
 
-document.getElementById('profileName').textContent="Ism-familiya: "+firstName+" "+lastName;
-document.getElementById('profileUniversity').textContent="Universitet: "+(chosenUniversity?.name||"");
-document.getElementById('profileFaculty').textContent="Fakultet: "+(chosenFaculty?.name||"");
-document.getElementById('profileDirection').textContent="Yo‘nalish: "+(chosenDirection?.name||"");
-document.getElementById('profileCourse').textContent="Kurs: "+(chosenCourse?.course_number||"");
-document.getElementById('profileSemester').textContent="Semestr: "+semesterNumber;
+  document.getElementById('profileFaculty').textContent=
+    "🏛 Fakultet: "+(chosenFaculty?.name||"Ma'lumot yo‘q");
+
+  document.getElementById('profileDirection').textContent=
+    "📘 Yo‘nalish: "+(chosenDirection?.name||"Ma'lumot yo‘q");
+
+  document.getElementById('profileCourse').textContent=
+    "📚 Kurs: "+(chosenCourse?.course_number||"")+"-kurs";
+
+  const semesterNumber=chosenCourse&&chosenSemester?
+    ((chosenCourse.course_number-1)*2+chosenSemester.semester_number):"";
+
+  document.getElementById('profileSemester').textContent=
+    "📖 Semestr: "+semesterNumber+"-semestr";
 }
   /* FANLAR */
 
