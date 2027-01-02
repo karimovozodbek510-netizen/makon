@@ -235,6 +235,7 @@ footer{text-align:center;color:#8492a6;padding:25px;font-size:13px}
 <p id="profileDirection" style="margin-top:10px"></p>
 <p id="profileCourse" style="margin-top:10px"></p>
 <p id="profileSemester" style="margin-top:10px"></p>
+ <button class="action-button" onclick="editProfile()">✏️ Ma'lumotlarni o‘zgartirish</button>
 </div>
 </main>
 <footer>© 2027 MAKON — Ta'lim platformasi</footer>
@@ -685,6 +686,14 @@ function updateDashboard(){
 
   document.getElementById('profileSemester').textContent=
     "📖 Semestr: "+semesterNumber+"-semestr";
+}
+ async function editProfile(){
+
+  document.getElementById('universitySearch').value="";
+
+  show('universityScreen');
+
+  await loadUniversities();
 }
   /* FANLAR */
 
