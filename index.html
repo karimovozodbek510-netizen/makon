@@ -1594,56 +1594,106 @@ if(error)throw error;
 
 /* NATIJALARIM */
 
+
 async function loadResults(){
-const status=document.getElementById('resultsStatus');
-const list=document.getElementById('resultsList');
+  const status=document.getElementById('resultsStatus');
+  const list=document.getElementById('resultsList');
 
-status.textContent="Natijalar yuklanmoqda...";
-list.innerHTML="";
+  status.textContent="Natijalar yuklanmoqda...";
+  list.innerHTML="";
 
-try{
-const results=await getRows(
-"exam_results",
-"select=id,subject_name,total_questions,correct_answers,percentage,created_at&student_id=eq."+encodeURIComponent(currentUser.id)+"&order=created_at.desc"
-);
+  try{
+    const {data:results,error}=await sb
+      .from('exam_attempts')
+      .select('*')
+      .eq('student_id',currentUser.id)
+      .order('started_at',{ascending:false});
 
-if(!results.length){
-status.textContent="Hozircha imtihon natijalari mavjud emas.";
-return;
-}
+    if(error) throw error;
 
-status.textContent=results.length+" ta imtihon natijasi topildi.";
+    if(!results || !results.length){
+      status.textContent="Hozircha imtihon natijalari mavjud emas.";
+      return;
+    }
 
-results.forEach(result=>{
-const card=document.createElement('div');
-card.className="result-card";
+    status.textContent=results.length+" ta imtihon topildi.";
 
-const title=document.createElement('h3');
-title.textContent="📘 "+result.subject_name;
+    results.forEach(result=>{
+      const card=document.createElement('div');
+      card.className="result-card";
 
-const score=document.createElement('p');
-score.textContent="To‘g‘ri javoblar: "+result.correct_answers+" / "+result.total_questions;
+      const title=document.createElement('h3');
+      title.textContent="📘 "+result.subject_name;
 
-const percent=document.createElement('p');
-percent.className="result-percent";
-percent.textContent=Number(result.percentage).toFixed(0)+"%";
+      const total=result.total_questions||30;
+      const answered=result.answered_count||0;
+      const correct=result.correct_answers||0;
+      const incorrect=result.incorrect_answers||0;
+      const unanswered=result.unanswered_count??(total-answered);
 
-const date=document.createElement('p');
-date.style.color="#718096";
-date.style.fontSize="13px";
-date.textContent="Sana: "+new Date(result.created_at).toLocaleString('uz-UZ');
+      const score=document.createElement('p');
+      score.textContent="Jami savollar: "+total;
 
-card.appendChild(title);
-card.appendChild(score);
-card.appendChild(percent);
-card.appendChild(date);
-list.appendChild(card);
-});
+      const answeredText=document.createElement('p');
+      answeredText.textContent="Javob berilgan: "+answered;
 
-}catch(error){
-console.error(error);
-status.textContent="Natijalarni yuklab bo‘lmadi: "+error.message;
-}
+      const correctText=document.createElement('p');
+      correctText.textContent="✅ To‘g‘ri javoblar: "+correct;
+
+      const incorrectText=document.createElement('p');
+      incorrectText.textContent="❌ Noto‘g‘ri javoblar: "+incorrect;
+
+      const unansweredText=document.createElement('p');
+      unansweredText.textContent="Javobsiz savollar: "+unanswered;
+
+      const percent=document.createElement('p');
+      percent.className="result-percent";
+      percent.textContent="Natija: "+Math.round(correct/total*100)+"%";
+
+      const startTime=new Date(result.started_at);
+      const endTime=result.finished_at?
+        new Date(result.finished_at):new Date();
+
+      const elapsed=Math.min(
+        result.allotted_seconds||2700,
+        Math.max(0,Math.floor((endTime-startTime)/1000))
+      );
+
+      const time=document.createElement('p');
+      time.textContent="Sarflangan vaqt: "+
+        formatExamTime(elapsed)+" / "+
+        formatExamTime(result.allotted_seconds||2700);
+
+      const date=document.createElement('p');
+      date.style.color="#718096";
+      date.style.fontSize="13px";
+      date.textContent="Sana: "+startTime.toLocaleString('uz-UZ');
+
+      const state=document.createElement('p');
+      state.style.marginTop="8px";
+      state.style.fontWeight="bold";
+
+      if(result.status==="completed"){
+        state.textContent="✅ Yakunlangan";
+      }else if(result.status==="time_expired"){
+        state.textContent="⏰ Vaqt tugagan";
+      }else{
+        state.textContent="🟡 Davom etmoqda";
+      }
+
+      [
+        title,score,answeredText,correctText,
+        incorrectText,unansweredText,percent,
+        time,date,state
+      ].forEach(element=>card.appendChild(element));
+
+      list.appendChild(card);
+    });
+
+  }catch(error){
+    console.error(error);
+    status.textContent="Natijalarni yuklab bo‘lmadi: "+error.message;
+  }
 }
 
 /* ORQAGA QAYTISH */
