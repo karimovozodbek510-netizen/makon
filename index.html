@@ -359,12 +359,17 @@ setStatus('startupStatus',"Platforma tekshirilmoqda...");
 let {data:{session},error}=await sb.auth.getSession();
 if(error)throw error;
 
-if(!session){
-const result=await sb.auth.signInAnonymously();
-if(result.error)throw result.error;
-session=result.data.session;
+if(session){
+  const refreshed=await sb.auth.refreshSession();
+  if(refreshed.error)throw refreshed.error;
+  session=refreshed.data.session;
 }
 
+if(!session){
+  const result=await sb.auth.signInAnonymously();
+  if(result.error)throw result.error;
+  session=result.data.session;
+}
 currentUser=session.user;
 
 const {data:profile,error:profileError}=await sb
