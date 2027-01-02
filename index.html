@@ -1101,6 +1101,7 @@ async function startExam(subject){
         incorrect_answers:0,
         unanswered_count:30,
         allotted_seconds:2700,
+       started_at:new Date().toISOString(),
         status:'in_progress'
       })
       .select()
