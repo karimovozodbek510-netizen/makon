@@ -1303,12 +1303,16 @@ async function finishExam(attempt,timeExpired=false){
 
   if(error) throw error;
 }
-
+let activeExamTimer=null;
+ 
 function runExamQuiz(tests,container,subject,attempt){
   let currentIndex=0;
   let answers={...(attempt.answers||{})};
   let finished=false;
-  let timer=null;
+ if(activeExamTimer){
+  clearInterval(activeExamTimer);
+}
+let timer=null;
 
   container.innerHTML="";
 
@@ -1379,6 +1383,7 @@ function runExamQuiz(tests,container,subject,attempt){
     if(finished)return;
     finished=true;
     clearInterval(timer);
+   if(activeExamTimer===timer) activeExamTimer=null;
     finishButton.disabled=true;
     nextButton.disabled=true;
 
@@ -1563,6 +1568,7 @@ function runExamQuiz(tests,container,subject,attempt){
 
   updateTimer();
   timer=setInterval(updateTimer,1000);
+ activeExamTimer=timer;
   showQuestion();
 }
 
