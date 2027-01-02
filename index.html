@@ -333,25 +333,25 @@ return await response.json();
 }
 
 function renderItems(list,items,titleField,descriptionField,onSelect){
-list.innerHTML="";
-items.forEach(item=>{
-const button=document.createElement('button');
-button.className="university-item";
+  list.innerHTML="";
+  items.forEach(item=>{
+    const button=document.createElement('button');
+    button.className="university-item";
 
-const title=document.createElement('strong');
-title.textContent=item[titleField];
+    const title=document.createElement('strong');
+    title.textContent=item[titleField];
 
-const description=document.createElement('small');
-description.textContent=descriptionField?(item[descriptionField]||""):"Tanlash uchun bosing";
+    const description=document.createElement('small');
+    description.textContent=descriptionField?(item[descriptionField]||""):"Tanlash uchun bosing";
 
-button.appendChild(title);
-button.appendChild(description);
-button.addEventListener('click',()=>onSelect(item));
-list.appendChild(button);
-});
+    button.appendChild(title);
+    button.appendChild(description);
+    button.addEventListener('click',()=>onSelect(item));
+    list.appendChild(button);
+  });
+}
 
 /* AUTENTIFIKATSIYA VA AVTOMATIK KIRISH */
-
 async function initializeApp(){
 try{
 setStatus('startupStatus',"Platforma tekshirilmoqda...");
