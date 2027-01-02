@@ -1278,6 +1278,301 @@ container.appendChild(restart);
 showQuestion();
 }
 
+ 
+async function finishExam(attempt,timeExpired=false){
+  const answers=attempt.answers||{};
+  const questions=attempt.questions||[];
+  const answered=Object.keys(answers).length;
+  const correct=Object.values(answers).filter(a=>a.correct).length;
+  const incorrect=answered-correct;
+  const unanswered=questions.length-answered;
+
+  const {error}=await sb
+    .from('exam_attempts')
+    .update({
+      answered_count:answered,
+      correct_answers:correct,
+      incorrect_answers:incorrect,
+      unanswered_count:unanswered,
+      status:timeExpired?'time_expired':'completed',
+      finished_at:new Date().toISOString(),
+      updated_at:new Date().toISOString()
+    })
+    .eq('id',attempt.id)
+    .eq('student_id',currentUser.id);
+
+  if(error) throw error;
+}
+
+function runExamQuiz(tests,container,subject,attempt){
+  let currentIndex=0;
+  let answers={...(attempt.answers||{})};
+  let finished=false;
+  let timer=null;
+
+  container.innerHTML="";
+
+  const timerBox=document.createElement('h3');
+  timerBox.style.color="#dc2626";
+  timerBox.style.margin="12px 0";
+
+  const progress=document.createElement('p');
+  const question=document.createElement('h3');
+  question.style.marginTop="15px";
+
+  const options=document.createElement('div');
+  const feedback=document.createElement('div');
+  feedback.className="test-result";
+  feedback.style.display="none";
+
+  const nextButton=document.createElement('button');
+  nextButton.className="test-button";
+  nextButton.textContent="Keyingi savol";
+  nextButton.style.display="none";
+
+  const finishButton=document.createElement('button');
+  finishButton.className="test-button";
+  finishButton.style.background="#dc2626";
+  finishButton.textContent="Yakunlash";
+  finishButton.style.margin="12px 0";
+
+  container.appendChild(timerBox);
+  container.appendChild(progress);
+  container.appendChild(question);
+  container.appendChild(options);
+  container.appendChild(feedback);
+  container.appendChild(nextButton);
+  container.appendChild(finishButton);
+
+  function getStats(){
+    const values=Object.values(answers);
+    const answered=values.length;
+    const correct=values.filter(a=>a.correct).length;
+    return {
+      answered,
+      correct,
+      incorrect:answered-correct,
+      unanswered:tests.length-answered
+    };
+  }
+
+  async function saveProgress(){
+    const stats=getStats();
+
+    const {error}=await sb
+      .from('exam_attempts')
+      .update({
+        answers:answers,
+        answered_count:stats.answered,
+        correct_answers:stats.correct,
+        incorrect_answers:stats.incorrect,
+        unanswered_count:stats.unanswered,
+        updated_at:new Date().toISOString()
+      })
+      .eq('id',attempt.id)
+      .eq('student_id',currentUser.id);
+
+    if(error) throw error;
+  }
+
+  async function endExam(expired=false){
+    if(finished)return;
+    finished=true;
+    clearInterval(timer);
+    finishButton.disabled=true;
+    nextButton.disabled=true;
+
+    try{
+      const updatedAttempt={...attempt,answers:answers,questions:tests};
+      await finishExam(updatedAttempt,expired);
+
+      const stats=getStats();
+      const elapsed=Math.min(
+        attempt.allotted_seconds,
+        Math.max(0,Math.floor((Date.now()-new Date(attempt.started_at).getTime())/1000))
+      );
+
+      container.innerHTML="";
+
+      const heading=document.createElement('h3');
+      heading.textContent=expired?"⏰ Imtihon vaqti tugadi!":"🎉 Imtihon yakunlandi!";
+
+      const result=document.createElement('div');
+      result.style.marginTop="15px";
+      result.innerHTML=
+        "<p>Jami savollar: "+tests.length+"</p>"+
+        "<p>Javob berilgan: "+stats.answered+"</p>"+
+        "<p>To‘g‘ri: "+stats.correct+"</p>"+
+        "<p>Noto‘g‘ri: "+stats.incorrect+"</p>"+
+        "<p>Javobsiz: "+stats.unanswered+"</p>"+
+        "<p>Sarflangan vaqt: "+formatExamTime(elapsed)+" / 45:00</p>";
+
+      container.appendChild(heading);
+      container.appendChild(result);
+
+      const note=document.createElement('p');
+      note.textContent="Natijangiz saqlandi. Natijalarim bo‘limida ko‘rishingiz mumkin.";
+      note.style.marginTop="12px";
+      container.appendChild(note);
+
+    }catch(error){
+      console.error(error);
+      finished=false;
+      finishButton.disabled=false;
+      alert("Natijani saqlashda xatolik: "+error.message);
+    }
+  }
+
+  function updateTimer(){
+    const elapsed=Math.floor(
+      (Date.now()-new Date(attempt.started_at).getTime())/1000
+    );
+    const remaining=Math.max(0,attempt.allotted_seconds-elapsed);
+
+    timerBox.textContent="⏱ Qolgan vaqt: "+formatExamTime(remaining);
+
+    if(remaining<=0){
+      endExam(true);
+    }
+  }
+
+  function showQuestion(){
+    if(finished)return;
+
+    const test=tests[currentIndex];
+    const saved=answers[String(test.id)];
+
+    progress.textContent=
+      "Savol "+(currentIndex+1)+" / "+tests.length+
+      " | Javob berilgan: "+getStats().answered;
+
+    question.textContent=test.question;
+    options.innerHTML="";
+    feedback.style.display="none";
+    nextButton.style.display="none";
+
+    const choices=[
+      {key:"A",value:test.option_a},
+      {key:"B",value:test.option_b},
+      {key:"C",value:test.option_c},
+      {key:"D",value:test.option_d}
+    ];
+
+    choices.forEach(choice=>{
+      const label=document.createElement('label');
+      label.className="test-option";
+
+      const radio=document.createElement('input');
+      radio.type="radio";
+      radio.name="exam_question_"+test.id;
+      radio.value=choice.key;
+
+      if(saved){
+        radio.checked=saved.selected===choice.key;
+        radio.disabled=true;
+      }
+
+      label.appendChild(radio);
+      label.appendChild(document.createTextNode(
+        choice.key+". "+(choice.value||"")
+      ));
+      options.appendChild(label);
+    });
+
+    if(saved){
+      feedback.textContent=saved.correct?
+        "✅ To‘g‘ri javob!":
+        "❌ Noto‘g‘ri javob. To‘g‘ri javob: "+test.correct_option;
+
+      feedback.style.display="block";
+      nextButton.style.display="inline-block";
+      nextButton.textContent=currentIndex===tests.length-1?
+        "Oxirgi savol":"Keyingi savol";
+      return;
+    }
+
+    const submitButton=document.createElement('button');
+    submitButton.className="test-button";
+    submitButton.textContent="Javobni tekshirish";
+    options.appendChild(submitButton);
+
+    submitButton.addEventListener('click',async()=>{
+      const selected=options.querySelector('input:checked');
+      if(!selected){
+        alert("Avval javobni tanlang!");
+        return;
+      }
+
+      submitButton.disabled=true;
+
+      const correct=String(test.correct_option||"")
+        .trim().toUpperCase();
+
+      const isCorrect=selected.value===correct;
+
+      answers[String(test.id)]={
+        selected:selected.value,
+        correct:isCorrect
+      };
+
+      try{
+        await saveProgress();
+
+        options.querySelectorAll('input').forEach(input=>{
+          input.disabled=true;
+        });
+
+        feedback.textContent=isCorrect?
+          "✅ To‘g‘ri javob! "+(test.explanation||""):
+          "❌ Noto‘g‘ri javob. To‘g‘ri javob: "+correct+". "+(test.explanation||"");
+
+        feedback.style.display="block";
+        nextButton.style.display="inline-block";
+        nextButton.textContent=currentIndex===tests.length-1?
+          "Yakunlash":"Keyingi savol";
+
+        progress.textContent=
+          "Savol "+(currentIndex+1)+" / "+tests.length+
+          " | Javob berilgan: "+getStats().answered;
+
+      }catch(error){
+        delete answers[String(test.id)];
+        submitButton.disabled=false;
+        console.error(error);
+        alert("Javobni saqlashda xatolik: "+error.message);
+      }
+    });
+  }
+
+  nextButton.addEventListener('click',()=>{
+    if(currentIndex<tests.length-1){
+      currentIndex++;
+      showQuestion();
+    }else{
+      endExam(false);
+    }
+  });
+
+  finishButton.addEventListener('click',()=>{
+    if(confirm(
+      "Imtihonni yakunlaysizmi? Javobsiz savollar: "+getStats().unanswered
+    )){
+      endExam(false);
+    }
+  });
+
+  updateTimer();
+  timer=setInterval(updateTimer,1000);
+  showQuestion();
+}
+
+function formatExamTime(seconds){
+  const minutes=Math.floor(seconds/60);
+  const secs=seconds%60;
+  return String(minutes).padStart(2,'0')+":"+
+    String(secs).padStart(2,'0');
+}
+
 /* IMTIHON NATIJASINI SAQLASH */
 
 async function saveExamResult(subject,total,correct,percent){
